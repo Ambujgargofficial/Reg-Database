@@ -1464,6 +1464,16 @@
                             </div>
                         </div>
 
+                        <div class="flex flex-wrap items-center gap-3 mb-3 text-sm">
+                            <label for="compTlSortBy">Sort by</label>
+                            <select id="compTlSortBy" onchange="window.renderTimelineReport()" class="px-3 py-1.5 border border-slate-300 rounded-md bg-white">
+                                <option value="growth" selected>Growth %</option><option value="r1">R1 Count</option><option value="r2">R2 Count</option><option value="variance">Variance</option><option value="name">Name / Day</option>
+                            </select>
+                            <label for="compTlSortOrder">Order</label>
+                            <select id="compTlSortOrder" onchange="window.renderTimelineReport()" class="px-3 py-1.5 border border-slate-300 rounded-md bg-white">
+                                <option value="desc" selected>High → Low / Z–A</option><option value="asc">Low → High / A–Z</option>
+                            </select>
+                        </div>
                         <div class="overflow-x-auto border border-slate-200 rounded-lg shadow-sm bg-white custom-scrollbar max-h-[600px] overflow-y-auto relative">
                             <table class="w-full text-left border-collapse text-sm">
                                 <thead class="bg-slate-100 text-slate-700 sticky top-0 shadow-sm z-10">
@@ -1720,6 +1730,7 @@
                     if(invoices||mapping)bkRefreshFilters();
                     window.bkReportChange();
                 }
+                if((invoices||mapping)&&fastVisible('daywiseTargetsSection')&&DT.project){try{dtRender();}catch(err){dtStatus(err.message);}}
                 if((invoices||registrations)&&fastVisible('searchSection'))window.updateSearchDbInfo?.();
                 if((invoices||registrations)&&fastVisible('manageDataSection'))window.renderManageData();
             },60);
@@ -2056,7 +2067,7 @@
         };
 
         window.showAppSection = function(sectionId) {
-            ['loginLogsSection','helpSection','manageModelsSection','rcHsrpReportSection','bkMappingSection','stockSection','areaMarketingSection','invoiceMappingSection', 'customProjectSection', 'searchSection', 'extractorSection', 'extractorSectionUser', 'extractorCusSection', 'usersSection', 'reportsSection', 'manageDataSection', 'modelGroupsSection', 'hypoMappingSection', 'manageTimelinesSection'].forEach(id => {
+            ['daywiseTargetsSection','loginLogsSection','helpSection','manageModelsSection','rcHsrpReportSection','bkMappingSection','stockSection','areaMarketingSection','invoiceMappingSection', 'customProjectSection', 'searchSection', 'extractorSection', 'extractorSectionUser', 'extractorCusSection', 'usersSection', 'reportsSection', 'manageDataSection', 'modelGroupsSection', 'hypoMappingSection', 'manageTimelinesSection'].forEach(id => {
                 const el = document.getElementById(id);
                 if(el) { el.classList.add('hidden'); el.classList.remove('flex'); }
                 
@@ -3636,6 +3647,18 @@
             tlUpdateSummary();
         };
 
+        function tlSortedKeys(children){
+            const field=document.getElementById('compTlSortBy')?.value||'growth',direction=document.getElementById('compTlSortOrder')?.value==='asc'?1:-1;
+            const nameCompare=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
+            const metric=node=>field==='variance'?node.r2-node.r1:field==='growth'?(node.r1?(node.r2-node.r1)/node.r1:(node.r2?null:0)):Number(node[field])||0;
+            return Object.keys(children).sort((a,b)=>{
+                if(field==='name')return direction*nameCompare(a,b);
+                const x=metric(children[a]),y=metric(children[b]);
+                // Undefined growth (no R1 base) stays below numeric percentages in either order.
+                if(x===null||y===null)return x===y?nameCompare(a,b):x===null?1:-1;
+                return direction*(x-y)||nameCompare(a,b);
+            });
+        }
         window.renderTimelineReport = function() {
             let fastRowsHTML = "";
             tlUpdateSummary();
@@ -3796,14 +3819,7 @@
             function renderPivotNode(node, name, indentLevel, isDay) {
                 let html = generateTlRow(isDay?name:cpEsc(name), node.r1, node.r2, indentLevel, isDay);
                 if (node.children && Object.keys(node.children).length > 0) {
-                    let keys = Object.keys(node.children);
-                    let firstChildType = node.children[keys[0]].keyType;
-                    
-                    if (firstChildType === 'day') {
-                        keys.sort((a,b) => parseInt(a) - parseInt(b));
-                    } else {
-                        keys.sort();
-                    }
+                    const keys = tlSortedKeys(node.children);
 
                     keys.forEach(k => {
                         let childNode = node.children[k];
@@ -3814,12 +3830,7 @@
                 return html;
             }
 
-            let topKeys = Object.keys(root.children);
-            if (topKeys.length > 0 && root.children[topKeys[0]].keyType === 'day') {
-                topKeys.sort((a,b) => parseInt(a) - parseInt(b));
-            } else {
-                topKeys.sort();
-            }
+            const topKeys = tlSortedKeys(root.children);
 
             topKeys.forEach(k => {
                 let childNode = root.children[k];
@@ -3892,7 +3903,7 @@
                         return;
                     }
 
-                    let keys = Object.keys(node.children);
+                    let keys = tlSortedKeys(node.children);
                     if (keys.length === 0) {
                         let row = [...currentPath, ...getMetrics(node?.r1 || 0, node?.r2 || 0)];
                         csvRows.push(row);
@@ -3900,8 +3911,7 @@
                     }
 
                     let firstChildType = node.children[keys[0]]?.keyType;
-                    if (firstChildType === 'day') keys.sort((a,b) => parseInt(a, 10) - parseInt(b, 10));
-                    else keys.sort();
+
 
                     keys.forEach(k => {
                         let childName = k;
@@ -3913,9 +3923,7 @@
                 }
 
                 if (root.children && Object.keys(root.children).length > 0) {
-                    let topKeys = Object.keys(root.children);
-                    if (root.children[topKeys[0]]?.keyType === 'day') topKeys.sort((a,b) => parseInt(a, 10) - parseInt(b, 10));
-                    else topKeys.sort();
+                    const topKeys = tlSortedKeys(root.children);
 
                     topKeys.forEach(k => {
                         let childName = root.children[k]?.keyType === 'day' ? `Day ${k} (${addD(window.__lastTimelineD1S, k)} vs ${addD(window.__lastTimelineD2S, k)})` : k;
@@ -7629,12 +7637,35 @@
             const s=p.projection,label=s.timeline==='CUSTOM'?'Custom Dates':s.timelineLabel||timelinesDB[s.timeline]?.name||'Timeline dates';
             return `<p class="cp-muted cp-help">${cpEsc(label)} · Base Event: ${cpEsc(cpDisplayDate(s.baseStart))} to ${cpEsc(cpDisplayDate(s.baseEnd))} · PYTD: ${cpEsc(cpDisplayDate(s.pyStart))} to ${cpEsc(cpDisplayDate(s.pyEnd))} · CYTD: ${cpEsc(cpDisplayDate(s.cyStart))} to ${cpEsc(cpDisplayDate(s.cyEnd))} · ${cpEsc(cpViewLabel(p))}</p>`;
         }
+        const cpCountCache={deps:[],values:new Map()};
+        function cpInvoiceDateIndex(invoices){
+            return fastMemo('cpInvoiceDateIndex',[invoices],()=>{
+                const key=sanitizeKey('Invoice Date'),rows=[];
+                for(const inv of invoices){const date=parseStandardDate(inv[key]);if(date&&!isNaN(date))rows.push({time:date.getTime(),inv});}
+                return rows.sort((a,b)=>a.time-b.time);
+            });
+        }
+        function cpDateLowerBound(rows,time){let lo=0,hi=rows.length;while(lo<hi){const mid=(lo+hi)>>>1;if(rows[mid].time<time)lo=mid+1;else hi=mid;}return lo;}
         function cpCounts(p) {
-            p=cpResolveProjectDates(p);const counts = new Map();
-            if(!p.start || !p.end || p.start > p.end) return counts;
-            const start = parseStandardDate(p.start), end = parseStandardDate(p.end); end.setHours(23,59,59,999);
-            cpInvoices().forEach(inv => { if(!cpInvoiceMatches(inv,p._invoiceFilters)||!cpInvoiceMatches(inv,{bk:cpView(p).bk||'all'}))return; if(!qpProjectMatches(inv,p))return;if(p._scope&&cpScopeName(inv,p)!==p._scope)return; const d = parseStandardDate(inv[sanitizeKey('Invoice Date')]); if(d && d >= start && d <= end) {const m = dpRowName(inv,p); counts.set(m, (counts.get(m)||0)+1);} });
-            return counts;
+            p=cpResolveProjectDates(p);
+            if(!p.start||!p.end||p.start>p.end)return new Map();
+            const invoices=cpInvoices(),view=cpView(p),deps=[invoices,BK.config,IM.config,modelGroupsDB,hypoMappingsDB,currentUser];
+            if(deps.length!==cpCountCache.deps.length||deps.some((v,i)=>v!==cpCountCache.deps[i])){cpCountCache.deps=deps;cpCountCache.values.clear();}
+            const key=JSON.stringify([p.start,p.end,p.rowDimension||'model',p._invoiceFilters||null,p._groupFilters||[],p._scope||'',view.bk||'all',view.modelGroup||'all',view.dealerGroup||'all',view.mode,view.mode==='custom'?qpLevels(p):null]);
+            // Cache only invoice aggregates. Formula/target caches must remain private to each caller.
+            if(cpCountCache.values.has(key))return new Map(cpCountCache.values.get(key));
+            const counts=new Map(),start=parseStandardDate(p.start),end=parseStandardDate(p.end);
+            if(!start||!end||isNaN(start)||isNaN(end))return counts;
+            end.setHours(23,59,59,999);
+            const rows=cpInvoiceDateIndex(invoices),location={bk:view.bk||'all'},limit=end.getTime();
+            for(let i=cpDateLowerBound(rows,start.getTime());i<rows.length&&rows[i].time<=limit;i++){
+                const inv=rows[i].inv;
+                if(!cpInvoiceMatches(inv,p._invoiceFilters)||!cpInvoiceMatches(inv,location)||!qpProjectMatches(inv,p))continue;
+                if(p._scope&&cpScopeName(inv,p)!==p._scope)continue;
+                const name=dpRowName(inv,p);counts.set(name,(counts.get(name)||0)+1);
+            }
+            if(cpCountCache.values.size>=128)cpCountCache.values.delete(cpCountCache.values.keys().next().value);
+            cpCountCache.values.set(key,counts);return new Map(counts);
         }
         // Small arithmetic parser: no eval / Function and no execution of user input.
         function cpParse(expression) {
@@ -7820,7 +7851,7 @@
 
         const cpDealerName=inv=>invoiceRequestingDealer(inv)||'Unknown Dealer';
         const cpDealers=()=>[...new Set([...cpInvoices().map(cpDealerName),...bkStockRows().map(r=>bkRule(r)?.dealer).filter(Boolean)])].sort();
-        const cpView=p=>p._simpleView||CP.viewOverride||p.dealerView||{mode:p.projection?.dealer&&p.projection.dealer!=='ALL_COMBINED'?'single':'combined',dealer:p.projection?.dealer||'',contribution:'dealer'};
+        const cpView=p=>{const v=p._simpleView||CP.viewOverride||p.dealerView||{mode:p.projection?.dealer&&p.projection.dealer!=='ALL_COMBINED'?'single':'combined',dealer:p.projection?.dealer||'',contribution:'dealer'};return v.layout?v:{...v,layout:'pivot'};};
         const cpScopeField=p=>({type:'Invoice Type',category:'Invoice Category',bk:'BK NO.',hypo:'Hypothecation',model:'Master Group Name',dealerGroup:'Dealer Group',custom:'Custom'}[cpView(p).mode]||'');
         const cpScopeName=(inv,p)=>cpView(p).mode==='custom'?JSON.stringify(qpLevels(p).map(d=>dpDimensionValue(inv,d))):cpScopeField(p)?dpDimensionValue(inv,cpView(p).mode):cpDealerName(inv);
         const cpScopeNames=p=>[...new Set([...cpInvoices(),...bkStockRows().map(bkStockInvoice)].filter(inv=>qpProjectMatches(inv,p)&&(!(cpView(p).mode==='bk'||cpView(p).mode==='custom'&&qpLevels(p).includes('bk'))||bkActiveForProject(inv,p))).map(inv=>cpScopeName(inv,p)))].sort();
@@ -8632,7 +8663,7 @@
 
         // Simple project configuration: actuals are immutable; planning stays editable.
         function cpIsActual(c){return !!c&&['invoice','range','stock','baseEvent','basePool','pytd','cytd','cytdContrib','forecast'].includes(c.source);}
-        function cpToday(now=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);}
+        function cpToday(now=new Date()){cpToday.formatter||=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'});return cpToday.formatter.format(now);}
         function cpDateRangeText(start,end,separator=' → '){const first=cpDisplayDate(start),last=cpDisplayDate(end);return first===last?first:first+separator+last;}
         function cpResolveDate(rule,today=cpToday(),project=null,seen=new Set()){if(!rule)return '';if(rule.mode==='nextDay'){const p=project||cpProject(),id=rule.column,c=p?.columns?.[id];if(!id||seen.has(id)||!c||!['invoice','range'].includes(c.source))throw Error('Next day needs a valid, non-circular reference column');const next=new Set(seen);next.add(id);const rules=c.source==='invoice'?(p.dateRules||{start:{mode:'fixed',date:p.start},end:{mode:'fixed',date:p.end}}):(c.dateRules||{start:{mode:'fixed',date:c.start},end:{mode:'fixed',date:c.end}}),end=cpResolveDate(rules.end,today,p,next);if(!/^\d{4}-\d{2}-\d{2}$/.test(end))throw Error('Reference column has no valid end date');const d=new Date(end+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10);}if(rule.mode==='duration'){const p=project||cpProject(),id=rule.column;if(!id||seen.has(id))throw Error('Same Duration needs a valid, non-circular reference column');const c=p.columns?.[id];if(!c||!['invoice','range'].includes(c.source))throw Error('Same Duration reference column is missing or is not an invoice count');const next=new Set(seen);next.add(id);const rules=c.source==='invoice'?(p.dateRules||{start:{mode:'fixed',date:p.start},end:{mode:'fixed',date:p.end}}):(c.dateRules||{start:{mode:'fixed',date:c.start},end:{mode:'fixed',date:c.end}}),a=cpResolveDate(rules.start,today,p,next),b=cpResolveDate(rules.end,today,p,next),start=rule.anchorRule?cpResolveDate(rule.anchorRule,today,p,next):String(rule.anchor||''),days=(Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000;if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!Number.isInteger(days)||days<0)throw Error('Same Duration needs a valid start date and reference period');const end=new Date(start+'T00:00:00Z');end.setUTCDate(end.getUTCDate()+days);return end.toISOString().slice(0,10);} if(rule.mode==='fixed')return String(rule.date||'');const n=Number(rule.offset||0);if(!Number.isInteger(n)||Math.abs(n)>36500)throw Error('Use a whole number of days between -36500 and 36500');const d=new Date(today+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
         function cpResolveProjectDates(p){if(!p?.dateRules)return p;return {...p,start:cpResolveDate(p.dateRules.start,cpToday(),p),end:cpResolveDate(p.dateRules.end,cpToday(),p)};}
@@ -9093,6 +9124,7 @@
         async function lmReadImport(file){if(!file)return;if(file.size>10*1024*1024)throw Error('Maximum file size is 10 MB.');let rows;if(/\.csv$/i.test(file.name))rows=imParseCSV(await file.text());else{if(!window.XLSX)throw Error('Excel reader is loading. Please retry.');const book=XLSX.read(await file.arrayBuffer(),{type:'array'});rows=XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]],{header:1,defval:''});}const headers=(rows.shift()||[]).map(lmNorm),indices=['locality','area location','area type'].map(h=>headers.indexOf(h));if(indices.some(i=>i<0))throw Error('Required headers: Locality, Area Location, Area Type.');const out=[];for(let n=0;n<rows.length;n++){const r=rows[n];if(r.every(v=>!String(v).trim()))continue;try{out.push(lmValidate({locality:r[indices[0]],location:r[indices[1]],areaType:r[indices[2]]}));}catch(e){throw Error('Row '+(n+2)+': '+e.message);}}if(!out.length)throw Error('No localities found.');lmEnsureUnique(out,LM.catalog.master);return out;}
         function lmMessage(message){LM.error=message;const el=document.getElementById('lmStatus');if(el){el.textContent=message;el.style.cssText='padding:10px 12px;border:1px solid #c7d2fe;border-radius:8px;background:#eef2ff;color:#1e3a8a;font-weight:600';}}
         document.getElementById('areaMarketingRoot').addEventListener('click',async e=>{const b=e.target.closest('[data-lm]');if(!b||LM.busy)return;const action=b.dataset.lm;try{if(['select-page','select-filtered','assign','remove-selected'].includes(action)&&!(LM.query||'').trim())throw Error('Search an address first to use bulk actions.');if(action==='edit-area'||action==='edit-locality'){if(!lmAdmin())throw Error('Admin only.');LM[action==='edit-area'?'editArea':'editLocality']=b.dataset.id;lmRender();return;}if(action==='cancel-edit'){LM.editArea='';LM.editLocality='';lmRender();return;}if(action==='tab'){LM.editArea='';LM.editLocality='';LM.tab=b.dataset.id;LM.error='';LM.draft=[];if(LM.tab==='report')LM.status='all';lmRender();return;}if(action==='today'){LM.start=LM.end=cpToday();LM.page=1;LM.selected.clear();lmRender();return;}if(action==='prev'||action==='next'){LM.page+=action==='prev'?-1:1;lmRender();return;}if(['select-page','select-filtered','clear'].includes(action)){if(action==='clear')LM.selected.clear();else (action==='select-page'?lmInvoices().slice((LM.page-1)*50,LM.page*50):lmInvoices()).forEach(i=>LM.selected.add(i.__fbKey));lmSyncSelection();return;}if(action==='request-all'||action==='request-clear'){LM.requestSelected.clear();if(action==='request-all')lmRequests().forEach(([id])=>LM.requestSelected.add(id));lmRender();return;}
+                if(action==='legacy'){const old=DT.legacy[Number(document.getElementById('dtLegacyPick').value)];if(!old)throw Error('Choose saved targets.');dtPreview(dtParse([['Date','Target'],...Object.entries(old.days)],s.month));}
                 if(action==='template'){await lmDownloadTemplate();return;}
                 LM.busy=true;b.disabled=true;if(action==='delete-area'||action==='delete-locality'){const deleted=await lmCrud(action,b.dataset.id);LM.error=deleted?'Deleted successfully.':'Deletion not performed.';lmRender();return;}else if(['assign','edit-invoice-mapping','remove-invoice-mapping','remove-selected'].includes(action)){LM.error=action==='assign'?await lmAssign():await lmChangeMapping(action==='remove-selected'?[...LM.selected]:[b.dataset.id],action==='edit-invoice-mapping'?undefined:null);lmRender();return;}else if(['approve','disapprove','delete-requests'].includes(action))await lmDecide(action);else if(action==='import-save'){if(!LM.draft.length)throw Error('Validate a file first.');await lmAdd(LM.draft);LM.draft=[];}LM.error='';lmRender();
             }catch(err){lmMessage(err.message);}finally{LM.busy=false;b.disabled=false;const save=document.querySelector('[data-lm="assign"]');if(save)save.disabled=false;}});
@@ -9217,6 +9249,137 @@
             for(const id of ['copyBtnUser','downloadBtnUser'])document.getElementById(id).disabled=true;
         }
         const vhPreviewLogout=window.handleLogout;window.handleLogout=function(){vhPreviewLogout();vhClearUploadScreen();};
+
+        // Project day-wise targets: explicit imports, date-keyed updates, live invoice actuals.
+        const DT={project:null,busy:false,draft:null,token:0,loadToken:0,loadedMonth:'',data:{},legacy:[]};
+        const dtPath='users/admin_settings/daywise_targets';
+        function dtDate(value){
+            const text=String(value??'').trim();let m=text.match(/^(\d{4})-(\d{2})-(\d{2})$/),y,mo,d;
+            if(m){[,y,mo,d]=m;}else {m=text.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(!m)throw Error('Use dates as DD-MM-YYYY or YYYY-MM-DD: '+text);[,d,mo,y]=m;}
+            const date=new Date(Date.UTC(+y,+mo-1,+d));if(date.getUTCFullYear()!==+y||date.getUTCMonth()!==+mo-1||date.getUTCDate()!==+d)throw Error('Invalid date: '+text);
+            return date.toISOString().slice(0,10);
+        }
+        function dtNumber(value){const s=String(value??'').trim();if(!/^\d+$/.test(s))throw Error('Targets must be non-negative whole numbers; use 0 for zero.');const n=Number(s);if(!Number.isSafeInteger(n)||n>1000000)throw Error('Target is too large.');return n;}
+        function dtParse(rows,month){
+            rows=rows.filter(r=>r.some(v=>String(v??'').trim())).map(r=>r.map(v=>String(v??'').trim()));
+            if(!rows.length)throw Error('Choose a file or paste your target data.');
+            const out={},add=(date,value)=>{const key=dtDate(date);if(key.slice(0,7)!==month)throw Error('Date '+date+' is outside the selected month.');if(Object.hasOwn(out,key))throw Error('Duplicate date: '+date);out[key]=dtNumber(value);};
+            const header=rows[0].map(x=>x.toLowerCase()),di=header.indexOf('date'),ti=header.indexOf('target');let suppliedTotal=null;
+            if(di>=0&&ti>=0){for(const row of rows.slice(1)){if(/^total$/i.test(row[di])){suppliedTotal=dtNumber(row[ti]);continue;}add(row[di],row[ti]);}}
+            else {
+                if(rows.length!==2)throw Error('Horizontal format needs one date row and one target row. For vertical format use Date and Target headers.');
+                if(rows[0].length!==rows[1].length)throw Error('Date and target columns must match.');
+                rows[0].forEach((date,i)=>{if(/^total$/i.test(date)){suppliedTotal=dtNumber(rows[1][i]);return;}if(i===0&&/^date$/i.test(date)&&/^target$/i.test(rows[1][i]))return;add(date,rows[1][i]);});
+            }
+            if(!Object.keys(out).length)throw Error('No daily targets found.');const total=Object.values(out).reduce((a,b)=>a+b,0);
+            if(suppliedTotal!==null&&suppliedTotal!==total)throw Error('Total mismatch: daily values add to '+total+', but Total says '+suppliedTotal+'. Correct the file before saving.');
+            return out;
+        }
+        function dtTextRows(text){return text.includes('\t')?text.trim().split(/\r?\n/).map(r=>r.split('\t')):imParseCSV(text);}
+        function dtDays(month){if(!/^\d{4}-\d{2}$/.test(month)||+month.slice(5)<1||+month.slice(5)>12)throw Error('Choose a valid month.');const [y,m]=month.split('-').map(Number),n=new Date(Date.UTC(y,m,0)).getUTCDate();return Array.from({length:n},(_,i)=>month+'-'+String(i+1).padStart(2,'0'));}
+        function dtKey(row,dealer){return Array.from(new TextEncoder().encode(JSON.stringify([row,dealer]))).map(n=>n.toString(16).padStart(2,'0')).join('');}
+        function dtYesterday(today=cpToday()){const d=new Date(today+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10);}
+        function dtProject(){
+            if(!currentUser||!DT.project)throw Error('Open Day-wise Targets from the navigation menu.');
+            return {id:'daywise',name:'Day-wise Targets',rowDimension:'model',_simpleView:{mode:'combined',bk:'all',modelGroup:'all',dealerGroup:'all',layout:'pivot'},models:Object.fromEntries(cpModels().map(name=>{const id=dtKey(name,'model');return [id,{id,name,selected:true,dimension:'model'}];})),dailyTargets:DT.data};
+        }
+        function dtLoadMonth(){
+            const month=document.getElementById('dtMonth').value,owner=currentUser,token=++DT.loadToken;
+            DT.loadedMonth='';dtStatus('Loading saved targets…');document.getElementById('dtReport').innerHTML='<p class="cp-muted">Loading targets…</p>';
+            return get(ref(db,dtPath+'/'+month)).then(snap=>{
+                if(owner!==currentUser||token!==DT.loadToken||!DT.project)return;
+                DT.data={[month]:snap.val()||{}};DT.loadedMonth=month;dtRender();dtLegacyOptions(month);dtSavedChoices();dtStatus('');
+            }).catch(err=>{if(token===DT.loadToken&&owner===currentUser&&DT.project)dtStatus('Could not load targets: '+err.message+'. Click Refresh to retry.');});
+        }
+        function dtLegacyOptions(month){
+            const box=document.getElementById('dtLegacy');if(!box)return;DT.legacy=[];
+            for(const p of Object.values(CP.projects||{}))for(const bucket of Object.values(p.dailyTargets?.[month]||{})){
+                if(!bucket.days||currentUser.role!=='Admin'&&(!bucket.dealer||!cpDealers().includes(bucket.dealer)))continue;
+                DT.legacy.push({label:p.name+' · '+(p.models?.[bucket.rowId]?.name||'Combined rows')+' · '+(bucket.dealer||'All dealers'),days:bucket.days});
+            }
+            box.innerHTML=DT.legacy.length?`<details><summary>Reuse previously saved project targets</summary><p class="cp-muted">Choose the destination Model / Dealer above, then preview the old targets. Original project data is retained.</p><select id="dtLegacyPick" class="im-select">${DT.legacy.map((r,i)=>`<option value="${i}">${cpEsc(r.label)}</option>`).join('')}</select><button class="cp-btn" data-dt="legacy">Preview old targets</button></details>`:'';
+        }
+        function dtToggleEditor(open){const panel=document.getElementById('dtEditor');if(!panel)return;panel.hidden=open===undefined?!panel.hidden:!open;const button=document.querySelector('#dtDialog > .cp-row [data-dt="toggle-editor"]');button?.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)panel.scrollIntoView({behavior:'smooth',block:'nearest'});}
+        function dtSavedChoices(){
+            const root=document.getElementById('dtSavedChoices');if(!root)return;
+            const s=dtSelection(),p=dtProject(),buckets=DT.data[s.month]||{};
+            DT.savedChoices=Object.values(buckets).filter(b=>b.days&&Object.keys(b.days).length&&(currentUser.role==='Admin'||b.dealer&&cpDealers().includes(b.dealer)));
+            const rows=DT.savedChoices.map((b,i)=>`<option value="${i}">${cpEsc((b.rowId==='__all'?'All Models':p.models[b.rowId]?.name||'Unavailable model')+' · '+(b.dealer||'All dealers')+' · '+Object.values(b.days).reduce((a,n)=>a+Number(n||0),0)+' target')}</option>`).join('');
+            root.innerHTML=`${rows?`<label class="cp-muted">Saved targets for this month <select id="dtSavedPick" class="im-select"><option value="">Choose saved Model / Dealer…</option>${rows}</select></label>`:'<span class="cp-muted">No targets saved in this section for this month.</span>'}${DT.legacy.length&&cpEditable()?` <button class="cp-btn" data-dt="show-legacy">Previously saved project targets (${DT.legacy.length})</button>`:''}`;
+        }
+        function dtSelection(){return {month:document.getElementById('dtMonth').value,row:document.getElementById('dtRow').value,dealer:document.getElementById('dtDealer').value,cutoff:document.getElementById('dtCutoff').value};}
+        function dtSaved(p,s){return p.dailyTargets?.[s.month]?.[dtKey(s.row,s.dealer)]?.days||{};}
+        function dtStatus(message){document.getElementById('dtStatus').textContent=message;}
+        function dtResetDraft(){DT.draft=null;DT.token++;document.getElementById('dtPreview').innerHTML='';document.getElementById('dtPaste').value='';document.getElementById('dtFile').value='';}
+        function dtOpen(){
+            if(!currentUser)return;DT.project='daywise';DT.draft=null;DT.token++;const p=dtProject(),dialog=document.getElementById('dtDialog');
+            const cutoff=dtYesterday(),month=cutoff.slice(0,7),rows=cpRows(p),dealer=currentUser.role==='Admin'?'':cpDealers()[0]||'';
+            dialog.innerHTML=`<div class="cp-row cp-spread"><div><h2 class="font-bold text-lg">Day-wise Targets</h2><p class="cp-muted">Plan vs live invoice actuals · Independent daily targets</p></div>${cpEditable()?'<button class="cp-btn cp-primary" data-dt="toggle-editor" aria-expanded="false">Import / Edit daily targets</button>':''}</div><div class="cp-toolbar" style="margin-top:14px"><label>Month<input id="dtMonth" type="month" value="${month}" class="cp-input"></label><label>${cpEsc(dpRowLabel(p))}<select id="dtRow" class="im-select"><option value="__all">All Models</option>${rows.map(r=>`<option value="${cpEsc(r.id)}">${cpEsc(r.name)}</option>`).join('')}</select></label><label>Dealer<select id="dtDealer" class="im-select">${currentUser.role==='Admin'?'<option value="">All accessible dealers</option>':''}${cpDealers().map(d=>`<option value="${cpEsc(d)}" ${d===dealer?'selected':''}>${cpEsc(d)}</option>`).join('')}</select></label><label>MTD through<input id="dtCutoff" type="date" value="${cutoff}" class="cp-input"></label></div>${cpEditable()?`<section id="dtEditor" hidden style="border:1px solid #dbe3ef;border-radius:12px;padding:14px;margin:12px 0"><div class="cp-row cp-spread"><b>Import / Edit daily targets</b><button class="cp-btn" data-dt="toggle-editor">Close editor</button></div><div id="dtSavedChoices" style="margin:10px 0"></div><div class="cp-row" style="margin:12px 0"><button class="cp-btn" data-dt="template">Download Excel template</button><input id="dtFile" type="file" accept=".xlsx,.xls,.csv,.tsv,.txt"><button class="cp-btn" data-dt="edit">Edit saved targets</button></div><textarea id="dtPaste" class="cp-input" rows="4" style="width:100%" placeholder="Paste date headers and target values from Excel, or Date / Target rows"></textarea><div class="cp-row" style="margin-top:10px"><button class="cp-btn" data-dt="preview">Validate & Preview</button></div><div id="dtPreview"></div><div id="dtLegacy" style="margin-top:12px"></div></section>`:'<textarea id="dtPaste" hidden></textarea><input id="dtFile" hidden><div id="dtPreview"></div>'}<div id="dtReport" style="margin:14px 0"></div><p id="dtStatus" role="status" class="cp-muted" style="margin-top:12px"></p>`;
+            dtLoadMonth();
+        }
+        function dtActuals(p,s){
+            if(!IM.invoicesReady)throw Error('Invoice data is still loading. Please wait.');
+            if(s.row!=='__all'&&!cpRows(p).some(r=>r.id===s.row))throw Error('Selected model is no longer available.');
+            if((currentUser.role!=='Admin'&&!s.dealer)||(s.dealer&&!cpDealers().includes(s.dealer)))throw Error('Select an accessible dealer.');
+            const names=new Set(cpRows(p).filter(r=>s.row==='__all'||r.id===s.row).map(r=>r.name)),view=cpView(p),days=dtDays(s.month),start=parseStandardDate(days[0]).getTime(),end=parseStandardDate(days.at(-1));end.setHours(23,59,59,999);
+            const rows=cpInvoiceDateIndex(cpInvoices()),out={},location={bk:view.bk||'all'};
+            for(let i=cpDateLowerBound(rows,start);i<rows.length&&rows[i].time<=end.getTime();i++){const {inv}=rows[i];if(s.dealer&&cpDealerName(inv)!==s.dealer)continue;if(!qpProjectMatches(inv,p)||!cpInvoiceMatches(inv,p._invoiceFilters)||!cpInvoiceMatches(inv,location)||!names.has(dpRowName(inv,p)))continue;const d=new Date(rows[i].time),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');out[key]=(out[key]||0)+1;}
+            return out;
+        }
+        function dtMetrics(days,targets,actual,cutoff){let monthly=0,target=0,retail=0;for(const d of days){monthly+=Number(targets[d]||0);if(d<=cutoff){target+=Number(targets[d]||0);retail+=actual[d]||0;}}return {monthly,target,retail,balance:target-retail,achievement:target?retail/target*100:null};}
+        function dtRender(){
+            const p=dtProject(),s=dtSelection(),days=dtDays(s.month);if(DT.loadedMonth!==s.month)return;if(!s.cutoff||s.cutoff.slice(0,7)!==s.month)throw Error('MTD cutoff must be within the selected month.');
+            const targets=dtSaved(p,s),actual=dtActuals(p,s),m=dtMetrics(days,targets,actual,s.cutoff),f=n=>Number(n).toLocaleString('en-IN');
+            document.getElementById('dtReport').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:10px">${[['Monthly Target',f(m.monthly)],['MTD Target',f(m.target)],['MTD Actual',f(m.retail)],['MTD Balance',f(m.balance)],['Achievement',m.achievement===null?'—':m.achievement.toFixed(1)+'%']].map(([label,value])=>`<div style="flex:1;min-width:130px;border:1px solid #dbe3ef;background:#f7f9ff;padding:12px;border-radius:10px"><span class="cp-muted">${label}</span><div style="font-size:22px;font-weight:700;color:#4f46e5">${value}</div></div>`).join('')}</div><p class="cp-muted" style="margin:8px 0">${Object.keys(targets).length} daily targets saved · MTD through ${cpDisplayDate(s.cutoff)} · Blank targets are not entered.</p><details open><summary class="font-semibold cursor-pointer">Day-wise Target vs Actual</summary><div class="im-scroll" style="max-height:350px"><table class="im-table"><thead><tr><th>Date</th><th>Target</th><th>Actual</th><th>Balance</th><th>Achievement %</th></tr></thead><tbody>${days.map(d=>{const t=targets[d],a=actual[d]||0,active=d<=s.cutoff;return `<tr style="${active?'':'opacity:.5'}"><td style="white-space:nowrap">${cpDisplayDate(d)}</td><td>${t===undefined?'—':f(t)}</td><td>${active?f(a):'—'}</td><td>${active&&t!==undefined?f(t-a):'—'}</td><td>${active&&t>0?(a/t*100).toFixed(1)+'%':'—'}</td></tr>`;}).join('')}</tbody></table></div></details>`;
+        }
+        function dtPreview(days){const p=dtProject(),s=dtSelection();if(DT.loadedMonth!==s.month)throw Error('Wait for saved targets to load. If loading failed, reopen Day-wise Targets to retry.');if(!cpEditable())throw Error('Editing access required.');DT.draft={project:p.id,selection:JSON.stringify([s.month,s.row,s.dealer]),days};const old=dtSaved(p,s),merged={...old,...days};document.getElementById('dtPreview').innerHTML=`<p style="margin:12px 0"><b>${Object.keys(days).length} dates</b> · Imported total: <b>${Object.values(days).reduce((a,b)=>a+b,0)}</b> · Monthly total after save: <b>${Object.values(merged).reduce((a,b)=>a+Number(b),0)}</b></p><p class="cp-muted">Same dates will be updated. Other saved dates remain unchanged. Enter 0 to clear a day's target.</p><div class="im-scroll" style="max-height:240px"><table class="im-table"><thead><tr><th>Date</th><th>Target</th></tr></thead><tbody>${Object.keys(days).sort().map(d=>`<tr><td>${cpDisplayDate(d)}</td><td><input data-dt-day="${d}" type="number" min="0" step="1" class="cp-input" style="width:130px" value="${days[d]}"></td></tr>`).join('')}</tbody></table></div><button class="cp-btn cp-primary" data-dt="save" style="margin-top:10px">Save daily targets</button>`;dtStatus('Preview only — click Save daily targets to apply.');}
+        document.addEventListener('click',async e=>{
+            const b=e.target.closest('[data-dt]');if(!b)return;const action=b.dataset.dt;
+            try{
+                if(DT.busy)return;
+                if(action==='open'){window.showAppSection('daywiseTargetsSection');return;}
+                const p=dtProject(),s=dtSelection();
+                if(action==='toggle-editor'){dtToggleEditor();return;}
+                if(action==='show-legacy'){dtToggleEditor(true);document.querySelector('#dtLegacy details')?.setAttribute('open','');document.getElementById('dtLegacy')?.scrollIntoView({behavior:'smooth',block:'nearest'});return;}
+                if(action==='today'||action==='yesterday'){const d=new Date(cpToday()+'T12:00:00Z');if(action==='yesterday')d.setUTCDate(d.getUTCDate()-1);const date=d.toISOString().slice(0,10);if(date.slice(0,7)!==s.month){document.getElementById('dtMonth').value=date.slice(0,7);dtResetDraft();}document.getElementById('dtCutoff').value=date;if(date.slice(0,7)!==s.month)await dtLoadMonth();else dtRender();return;}
+                if(action==='refresh'){await dtLoadMonth();return;}
+                if(!cpEditable())throw Error('Editing access required.');
+                if(action==='legacy'){const old=DT.legacy[Number(document.getElementById('dtLegacyPick').value)];if(!old)throw Error('Choose saved targets.');dtPreview(dtParse([['Date','Target'],...Object.entries(old.days)],s.month));}
+                if(action==='template'){if(!window.XLSX)throw Error('Excel reader is still loading. Retry shortly.');const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet([['Date','Target'],...dtDays(s.month).map(d=>[d.slice(8)+'-'+d.slice(5,7)+'-'+d.slice(0,4),''])]),'Daily Targets');XLSX.writeFile(book,'Daywise_Targets_'+s.month+'.xlsx');}
+                if(action==='preview')dtPreview(dtParse(dtTextRows(document.getElementById('dtPaste').value),s.month));
+                if(action==='edit')dtPreview(Object.fromEntries(dtDays(s.month).map(d=>[d,dtSaved(p,s)[d]??0])));
+                if(action==='save'){
+                    if(!DT.draft||DT.draft.project!==p.id||DT.draft.selection!==JSON.stringify([s.month,s.row,s.dealer]))throw Error('Selection changed. Validate the import again.');
+                    const days={};document.querySelectorAll('#dtPreview [data-dt-day]').forEach(input=>{days[input.dataset.dtDay]=dtNumber(input.value);});
+                    if(DT.loadedMonth!==s.month)throw Error('Wait for targets to load.');dtActuals(p,s);
+                    const key=dtKey(s.row,s.dealer),path=s.month+'/'+key,patch={};Object.entries(days).forEach(([d,n])=>patch[path+'/days/'+d]=n);patch[path+'/rowId']=s.row;patch[path+'/dealer']=s.dealer;patch[path+'/updatedAt']=Date.now();
+                    const owner=currentUser;DT.busy=true;const controls=[...document.getElementById('dtDialog').querySelectorAll('button,input,select,textarea')];controls.forEach(x=>x.disabled=true);dtStatus('Saving daily targets…');
+                    try{await update(ref(db,dtPath),patch);if(currentUser!==owner||DT.project!==p.id)return;DT.data[s.month]||={};const bucket=DT.data[s.month][key]||={};bucket.days={...(bucket.days||{}),...days};bucket.rowId=s.row;bucket.dealer=s.dealer;dtResetDraft();dtRender();dtSavedChoices();dtToggleEditor(false);dtStatus('Saved online successfully · '+s.month+' · '+(s.dealer||'All dealers')+' · '+(s.row==='__all'?'All Models':p.models[s.row]?.name||s.row));showToast('Daily targets saved successfully.');}finally{DT.busy=false;controls.forEach(x=>x.disabled=false);}
+                }
+            }catch(err){const status=document.getElementById('dtStatus');if(status)status.textContent=err.message;else showToast(err.message);}
+        });
+        document.addEventListener('change',async e=>{
+            if(!e.target.closest('#dtDialog')||DT.busy)return;
+            try{
+                if(e.target.id==='dtSavedPick'){const b=DT.savedChoices?.[Number(e.target.value)];if(e.target.value===''||!b)return;const row=document.getElementById('dtRow'),dealer=document.getElementById('dtDealer');if(![...row.options].some(o=>o.value===b.rowId)||![...dealer.options].some(o=>o.value===(b.dealer||'')))throw Error('Saved model/dealer is no longer available.');row.value=b.rowId;dealer.value=b.dealer||'';dtResetDraft();dtRender();dtStatus('Loaded saved targets from the selected month.');return;}
+                if(['dtMonth','dtRow','dtDealer','dtCutoff'].includes(e.target.id)){if(e.target.id==='dtMonth'){const month=e.target.value,days=dtDays(month),yesterday=dtYesterday();document.getElementById('dtCutoff').value=yesterday.slice(0,7)===month?yesterday:days.at(-1);}if(e.target.id!=='dtCutoff')dtResetDraft();if(e.target.id==='dtMonth')await dtLoadMonth();else{dtRender();dtStatus('');}}
+                if(e.target.id==='dtFile'){
+                    if(!cpEditable())throw Error('Editing access required.');const file=e.target.files[0];if(!file)return;if(file.size>5*1024*1024)throw Error('Maximum file size is 5 MB.');
+                    const owner=currentUser,token=++DT.token,selection=dtSelection();let rows;
+                    if(/\.xlsx?$/i.test(file.name)){if(!window.XLSX)throw Error('Excel reader is still loading. Retry shortly.');const book=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});rows=XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]],{header:1,defval:'',raw:true}).map(row=>row.map(value=>value instanceof Date?value.getFullYear()+'-'+String(value.getMonth()+1).padStart(2,'0')+'-'+String(value.getDate()).padStart(2,'0'):value));}else rows=dtTextRows(await file.text());
+                    if(owner!==currentUser||token!==DT.token)return;dtPreview(dtParse(rows,selection.month));
+                }
+            }catch(err){DT.draft=null;document.getElementById('dtPreview').innerHTML='';dtStatus(err.message);}
+        });
+        document.addEventListener('input',e=>{if(e.target.id==='dtPaste'&&!DT.busy){DT.draft=null;DT.token++;document.getElementById('dtPreview').innerHTML='';}});
+        const dtLogout=window.handleLogout;window.handleLogout=function(){DT.token++;DT.loadToken++;DT.project=null;DT.draft=null;DT.data={};DT.loadedMonth='';document.getElementById('dtDialog').innerHTML='';dtLogout();};
+        const dtSection=document.createElement('section');dtSection.id='daywiseTargetsSection';dtSection.className='hidden flex-col w-full bg-white border border-slate-200 rounded-xl shadow-sm';dtSection.innerHTML='<div id="dtDialog" style="padding:20px;width:100%;min-width:0"></div>';document.getElementById('customProjectSection').after(dtSection);
+        const dtNav=document.createElement('button');dtNav.id='navBtn_daywiseTargetsSection';dtNav.className=document.getElementById('navBtn_customProjectSection').className;dtNav.innerHTML='<span class="sidebar-icon">▦</span><span class="ml-3 sidebar-text">Day-wise Targets</span>';dtNav.onclick=()=>window.showAppSection('daywiseTargetsSection');document.getElementById('navBtn_customProjectSection').after(dtNav);
+        const dtOldShow=window.showAppSection;window.showAppSection=function(id){
+            if(DT.busy){if(id!=='daywiseTargetsSection')showToast('Please wait for the daily targets save to finish.');return;}
+            if(id!=='daywiseTargetsSection'){DT.token++;DT.loadToken++;DT.project=null;DT.draft=null;DT.loadedMonth='';DT.data={};}
+            dtOldShow(id);if(id==='daywiseTargetsSection'){try{dtOpen();}catch(err){document.getElementById('dtDialog').textContent=err.message;}}
+        };
 
         window.imStamp=imStamp;window.imReady=()=>IM.loaded&&BK.loaded&&IM.invoicesReady;
     </script>
