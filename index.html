@@ -9330,7 +9330,7 @@
         function dtRender(){
             const p=dtProject(),s=dtSelection(),days=dtDays(s.month);if(DT.loadedMonth!==s.month)return;if(!s.cutoff||s.cutoff.slice(0,7)!==s.month)throw Error('MTD cutoff must be within the selected month.');
             const targets=dtSaved(p,s),actual=dtActuals(p,s),m=dtMetrics(days,targets,actual,s.cutoff),f=n=>Number(n).toLocaleString('en-IN');
-            document.getElementById('dtReport').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:10px">${[['Monthly Target',f(m.monthly)],['MTD Target',f(m.target)],['MTD Actual',f(m.retail)],['MTD Balance',f(m.balance)],['Achievement',m.achievement===null?'—':m.achievement.toFixed(1)+'%']].map(([label,value])=>`<div style="flex:1;min-width:130px;border:1px solid #dbe3ef;background:#f7f9ff;padding:12px;border-radius:10px"><span class="cp-muted">${label}</span><div style="font-size:22px;font-weight:700;color:#4f46e5">${value}</div></div>`).join('')}</div><p class="cp-muted" style="margin:8px 0">${Object.keys(targets).length} daily targets saved · MTD through ${cpDisplayDate(s.cutoff)} · Blank targets are not entered.</p><details open><summary class="font-semibold cursor-pointer">Day-wise Target vs Actual</summary><div class="im-scroll" style="max-height:350px"><table class="im-table"><thead><tr><th>Date</th><th>Target</th><th>Actual</th><th>Balance</th><th>Achievement %</th></tr></thead><tbody>${days.map(d=>{const t=targets[d],a=actual[d]||0,active=d<=s.cutoff;return `<tr style="${active?'':'opacity:.5'}"><td style="white-space:nowrap">${cpDisplayDate(d)}</td><td>${t===undefined?'—':f(t)}</td><td>${active?f(a):'—'}</td><td>${active&&t!==undefined?f(t-a):'—'}</td><td>${active&&t>0?(a/t*100).toFixed(1)+'%':'—'}</td></tr>`;}).join('')}</tbody></table></div></details>`;
+            document.getElementById('dtReport').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:10px">${[['Monthly Target',f(m.monthly)],['MTD Target',f(m.target)],['MTD Actual',f(m.retail)],['MTD Balance',f(m.balance)],['MTD Achievement',m.achievement===null?'—':m.achievement.toFixed(1)+'%']].map(([label,value])=>`<div style="flex:1;min-width:130px;border:1px solid #dbe3ef;background:#f7f9ff;padding:12px;border-radius:10px"><span class="cp-muted">${label}</span><div style="font-size:22px;font-weight:700;color:#4f46e5">${value}</div></div>`).join('')}</div><p class="cp-muted" style="margin:8px 0">${Object.keys(targets).length} daily targets saved · MTD through ${cpDisplayDate(s.cutoff)} · Blank targets are not entered.</p><details open><summary class="font-semibold cursor-pointer">Day-wise Target vs Actual</summary><div class="im-scroll" style="max-height:350px"><table class="im-table"><thead><tr><th>Date</th><th>Target</th><th>Actual</th><th>Balance</th><th>Achievement %</th></tr></thead><tbody>${days.map(d=>{const t=targets[d],a=actual[d]||0,active=d<=s.cutoff;return `<tr style="${active?'':'opacity:.5'}"><td style="white-space:nowrap">${cpDisplayDate(d)}</td><td>${t===undefined?'—':f(t)}</td><td>${active?f(a):'—'}</td><td>${active&&t!==undefined?f(t-a):'—'}</td><td>${active&&t>0?(a/t*100).toFixed(1)+'%':'—'}</td></tr>`;}).join('')}</tbody></table></div></details>`;
         }
         function dtPreview(days){const p=dtProject(),s=dtSelection();if(DT.loadedMonth!==s.month)throw Error('Wait for saved targets to load. If loading failed, reopen Day-wise Targets to retry.');if(!cpEditable())throw Error('Editing access required.');DT.draft={project:p.id,selection:JSON.stringify([s.month,s.row,s.dealer]),days};const old=dtSaved(p,s),merged={...old,...days};document.getElementById('dtPreview').innerHTML=`<p style="margin:12px 0"><b>${Object.keys(days).length} dates</b> · Imported total: <b>${Object.values(days).reduce((a,b)=>a+b,0)}</b> · Monthly total after save: <b>${Object.values(merged).reduce((a,b)=>a+Number(b),0)}</b></p><p class="cp-muted">Same dates will be updated. Other saved dates remain unchanged. Enter 0 to clear a day's target.</p><div class="im-scroll" style="max-height:240px"><table class="im-table"><thead><tr><th>Date</th><th>Target</th></tr></thead><tbody>${Object.keys(days).sort().map(d=>`<tr><td>${cpDisplayDate(d)}</td><td><input data-dt-day="${d}" type="number" min="0" step="1" class="cp-input" style="width:130px" value="${days[d]}"></td></tr>`).join('')}</tbody></table></div><button class="cp-btn cp-primary" data-dt="save" style="margin-top:10px">Save daily targets</button>`;dtStatus('Preview only — click Save daily targets to apply.');}
         document.addEventListener('click',async e=>{
@@ -9374,11 +9374,118 @@
         document.addEventListener('input',e=>{if(e.target.id==='dtPaste'&&!DT.busy){DT.draft=null;DT.token++;document.getElementById('dtPreview').innerHTML='';}});
         const dtLogout=window.handleLogout;window.handleLogout=function(){DT.token++;DT.loadToken++;DT.project=null;DT.draft=null;DT.data={};DT.loadedMonth='';document.getElementById('dtDialog').innerHTML='';dtLogout();};
         const dtSection=document.createElement('section');dtSection.id='daywiseTargetsSection';dtSection.className='hidden flex-col w-full bg-white border border-slate-200 rounded-xl shadow-sm';dtSection.innerHTML='<div id="dtDialog" style="padding:20px;width:100%;min-width:0"></div>';document.getElementById('customProjectSection').after(dtSection);
+        const smBase='users/admin_settings/salesman_daywise', smFields=['et','ea','rt','ra'], smLabels=['Enquiry Target','Enquiry Actual','Retail Target','Retail Actual'];
+        const smName=v=>String(v??'').trim().replace(/\s+/g,' ');
+        function smPerson(v){const name=smName(v);if(!name||name.length>60)throw Error('Enter a salesman name (1–60 characters).');return dtKey(name.toUpperCase(),'');}
+        function smImport(rows,month){
+            const list=rows.filter(r=>r.some(v=>String(v??'').trim()!=='')),h=(list.shift()||[]).map(v=>String(v).trim().replace(/^\uFEFF/,'').toLowerCase());
+            const ix=['Date','Salesman',...smLabels,'Remark'].map(k=>h.indexOf(k.toLowerCase()));
+            if(ix[0]<0||ix[1]<0||ix.slice(2).every(i=>i<0))throw Error('Use the template headers: Date, Salesman and at least one target, actual or Remark.');
+            if(h.some((v,i)=>v&&h.indexOf(v)!==i))throw Error('Duplicate column header.');
+            if(!list.length||list.length>3000)throw Error('Import 1 to 3,000 rows at a time.');
+            const seen=new Set();return list.map((r,i)=>{try{
+                let d=r[ix[0]];if(d instanceof Date)d=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+                const date=dtDate(d),name=smName(r[ix[1]]),id=smPerson(name);if(!date.startsWith(month+'-'))throw Error('Date must be in the selected month.');
+                if(seen.has(id+date))throw Error('Duplicate salesman and date.');seen.add(id+date);
+                const values={};smFields.forEach((k,j)=>{const v=r[ix[j+2]];if(String(v??'').trim()!=='')values[k]=dtNumber(v);});
+                const remark=String(r[ix[6]]??'').trim();if(remark.length>500)throw Error('Remark exceeds 500 characters.');if(remark)values.remark=remark;
+                if(!Object.keys(values).length)throw Error('Enter a target, actual or remark.');return {id,date,name,values};
+            }catch(err){throw Error('Row '+(i+2)+': '+err.message);}});
+        }
+        let smDispose=()=>{};
+        function smTab(sales){
+            const host=document.getElementById('smHost'),daily=document.getElementById('dtDialog');
+            if(DT.busy)return;smDispose();daily.hidden=sales;host.hidden=!sales;
+            dtSection.querySelectorAll('[data-sm-tab]').forEach(b=>{const active=(b.dataset.smTab==='sales')===sales;b.classList.toggle('cp-primary',active);b.setAttribute('aria-pressed',String(active));});
+            if(!sales){host.onclick=null;host.onchange=null;return;}
+            const user=currentUser,admin=user.role==='Admin',edit=cpEditable(),uid=dtKey(String(user.id),'user'),ownerName=user.name,cut=dtYesterday(),esc=cpEsc;
+            let alive=true,unMonth=()=>{},unRoster=()=>{},data={},roster={},teams={},teamsReady=false,ready=false,draft=[],busy=false,seq=0,fileSeq=0,entryMode='targets';
+            smDispose=()=>{alive=false;unMonth();unRoster();host.replaceChildren();smDispose=()=>{};};
+            host.innerHTML=`<style>
+#smReport .im-scroll{width:fit-content;max-width:100%;overflow:auto}
+#smReport .im-table{width:max-content;min-width:0;table-layout:auto;font-variant-numeric:tabular-nums}
+#smReport .im-table :is(th,td){padding:6px 9px;text-align:right}
+#smReport .im-table .sm-text,#smReport .im-table :first-child:is(th,td){text-align:left}
+#smReport .im-table .sm-remark{white-space:normal;overflow-wrap:anywhere;max-width:32ch}
+#smReport .im-table th small{color:#52657d;line-height:1.2;font-weight:500}
+#smEditor:not([hidden]){display:grid;gap:12px;max-width:660px;margin:12px 0;padding:14px;border:1px solid #dbe3ef;border-radius:12px;background:#f8fafc}
+#smEditor [hidden]{display:none!important}
+#smManual:not([hidden]){display:grid;gap:10px}
+#smEditor label{display:grid;gap:4px;font-size:13px;font-weight:600}
+#smEditor .sm-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px;background:white;border:1px solid #dbe3ef;border-radius:8px}
+#smEditor .sm-pair input{width:100%;min-width:0}
+#smEditor .sm-meta{align-items:end}#smEditor textarea{width:100%}
+</style><div class="cp-row cp-spread"><h2 class="font-bold text-lg">Salesman Wise Target vs Actual</h2>${edit?'<div class="cp-row"><button class="cp-btn cp-primary" data-act="targets">Set Targets</button><button class="cp-btn" data-act="actuals">Fill Actuals</button><button class="cp-btn" data-act="import">Import</button><button class="cp-btn" data-act="manage">Manage Salesmen</button></div>':''}</div>
+            <div class="cp-toolbar" style="margin:12px 0"><label>Month<input id="smMonth" type="month" value="${cut.slice(0,7)}" class="cp-input"></label><label>MTD through<input id="smThrough" type="date" value="${cut}" class="cp-input"></label>${admin?'<label>User / Dealer<select id="smOwner" class="im-select"></select></label>':''}<label>Salesman<select id="smWho" class="im-select"></select></label><label>Report<select id="smMode" class="im-select"><option>Enquiry + Retail</option><option>Enquiry</option><option>Retail</option></select></label></div>
+            ${edit?`<section hidden id="smEditor"><div class="cp-row cp-spread"><h3 id="smTitle" class="font-semibold"></h3><button class="cp-btn" data-act="close">Close</button></div><div id="smManual"><div class="cp-row sm-meta"><label>Date<input type="date" id="smDate" class="cp-input" value="${cut}"></label><label>Salesman<input id="smName" maxlength="60" class="cp-input" placeholder="Choose or enter a name" list="smNames"><datalist id="smNames"></datalist></label><button class="cp-btn" data-act="add">Add salesman</button></div><div class="sm-pair">${smLabels.map((l,i)=>'<label id="smBox_'+smFields[i]+'">'+l+'<input id="sm_'+smFields[i]+'" type="number" min="0" max="1000000" step="1" class="cp-input"></label>').join('')}</div><label>Remark<textarea id="smRemark" class="cp-input" maxlength="500" rows="2"></textarea></label><div><button id="smSave" class="cp-btn cp-primary" data-act="save">Save targets</button></div></div><div id="smManage" hidden><label>My salesmen<select id="smPick" class="im-select"></select></label><label style="margin:8px 0">Salesman name<input class="cp-input" id="smRename" maxlength="60"></label><div class="cp-row"><button class="cp-btn" data-act="rename">Save name</button><button class="cp-btn" style="color:#b91c1c" data-act="delete">Delete salesman</button><button class="cp-btn" data-act="restore" hidden>Restore salesman</button></div></div><div id="smImportPanel" hidden><p class="cp-muted">One row per date and salesman. Blank cells keep existing values; enter 0 for zero.</p><div class="cp-row"><button class="cp-btn" data-act="template">Download template</button><input id="smFile" type="file" accept=".xlsx,.xls,.csv"></div><div id="smPreview"></div></div></section>`:''}
+            <p id="smStatus" role="status" class="cp-muted"></p><div id="smReport"></div>`;
+            const el=id=>host.querySelector('#'+id),msg=t=>{if(alive)el('smStatus').textContent=t;},month=()=>el('smMonth').value;
+            const options=(node,items,all)=>{const old=node.value;node.innerHTML='<option value="">'+all+'</option>'+items.map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v)+'</option>').join('');if(items.some(x=>x[0]===old))node.value=old;};
+            const label=v=>typeof v==='string'?v:v?.name||'';
+            function resolveName(n){const key=smPerson(n),pair=Object.entries(roster).find(([,v])=>smPerson(label(v))===key);if(pair?.[1]?.deleted)throw Error('This salesman was deleted. Restore the name in Manage Salesmen first.');if(pair)return pair[0];if(roster[key])throw Error('This name was previously renamed. Choose the current salesman name.');return key;}
+            function paint(mode){host.querySelectorAll('[data-act="targets"],[data-act="actuals"],[data-act="import"],[data-act="manage"]').forEach(b=>{const active=b.dataset.act===mode;b.classList.toggle('cp-primary',active);b.setAttribute('aria-pressed',String(active));});}
+            function pick(){const v=roster[el('smPick').value];el('smRename').value=label(v);for(const a of ['rename','delete','restore'])host.querySelector('[data-act="'+a+'"]').hidden=!v||(a==='restore'?!v.deleted:!!v.deleted);}
+            function render(){
+                if(!alive||!ready||!teamsReady)return;const owners=Object.entries(data),end=el('smThrough').value;
+                if(admin)options(el('smOwner'),owners.map(([k,b])=>[k,b.label||'User']),'All users');
+                const rows=[];for(const [o,b] of owners){if(admin&&el('smOwner').value&&el('smOwner').value!==o)continue;
+                    for(const [d,day] of Object.entries(b.days||{}))for(const [id,v] of Object.entries(day))if(!teams[o]?.[id]?.deleted)rows.push({key:o+':'+id,d,v,owner:b.label||'',name:label(teams[o]?.[id])||v.name});}
+                const names=new Map(rows.map(r=>[r.key,r.name+(admin?' · '+r.owner:'')]));options(el('smWho'),[...names].sort((a,b)=>a[1].localeCompare(b[1])),'All salesmen');
+                if(!end||end.slice(0,7)!==month()){el('smReport').textContent='Choose an MTD through date within this month.';return;}
+                const chosen=rows.filter(r=>r.d<=end&&(!el('smWho').value||el('smWho').value===r.key)),groups=new Map(),total=[0,0,0,0];
+                for(const r of chosen){if(!groups.has(r.key))groups.set(r.key,[0,0,0,0]);smFields.forEach((k,i)=>{const n=Number(r.v[k]||0);groups.get(r.key)[i]+=n;total[i]+=n;});}
+                const idx=el('smMode').value==='Retail'?[2]:el('smMode').value==='Enquiry'?[0]:[0,2],head=(i,v)=>'<th><small>'+(i?'Retail':'Enquiry')+'</small>'+v+'</th>',headers=idx.map(i=>['Target','Actual','Balance','Ach. %'].map(v=>head(i,v)).join('')).join('');
+                const cells=a=>idx.map(i=>[a[i],a[i+1],a[i]-a[i+1],a[i]?(100*a[i+1]/a[i]).toFixed(1)+'%':'—'].map(n=>'<td style="text-align:right">'+n+'</td>').join('')).join('');
+                el('smReport').innerHTML=`<div class="im-scroll"><table class="im-table"><thead><tr><th>Salesman</th>${headers}</tr></thead><tbody>${[...groups].sort((a,b)=>names.get(a[0]).localeCompare(names.get(b[0]))).map(([k,a])=>'<tr><td>'+esc(names.get(k))+'</td>'+cells(a)+'</tr>').join('')}<tr style="font-weight:bold"><td>Combined total</td>${cells(total)}</tr></tbody></table></div>${chosen.length?'':'<p class="cp-muted">No entries through this date for the selected filters.</p>'}<details style="margin-top:12px"><summary>Day-wise entries &amp; remarks (${chosen.length})</summary><div class="im-scroll"><table class="im-table"><thead><tr><th>Date</th><th class="sm-text">Salesman</th>${idx.map(i=>head(i,'Target')+head(i,'Actual')).join('')}<th class="sm-text">Remark</th></tr></thead><tbody>${chosen.sort((a,b)=>b.d.localeCompare(a.d)).map(r=>'<tr><td>'+esc(cpDisplayDate(r.d))+'</td><td class="sm-text">'+esc(names.get(r.key))+'</td>'+idx.map(i=>[i,i+1].map(j=>'<td>'+esc(r.v[smFields[j]]??'—')+'</td>').join('')).join('')+'<td class="sm-text sm-remark">'+esc(r.v.remark||'—')+'</td></tr>').join('')}</tbody></table></div></details>`;
+            }
+            function prefill(){if(!edit)return;const name=smName(el('smName').value),id=name?(Object.entries(roster).find(([,v])=>label(v).toUpperCase()===name.toUpperCase())?.[0]||smPerson(name)):'',v=data[uid]?.days?.[el('smDate').value]?.[id]||{};smFields.forEach(k=>el('sm_'+k).value=v[k]??'');el('smRemark').value=v.remark||'';}
+            function connect(){unMonth();const token=++seq,m=month();fileSeq++;draft=[];data={};ready=false;el('smReport').textContent='';if(edit){el('smPreview').textContent='';el('smFile').value='';prefill();}
+                if(!/^\d{4}-\d{2}$/.test(m)){msg('Choose a month.');return;}msg('Loading entries…');
+                unMonth=onValue(ref(db,smBase+'/months/'+m+(admin?'':'/'+uid)),snap=>{if(!alive||token!==seq)return;const first=!ready;data=admin?(snap.val()||{}):{[uid]:snap.val()||{}};ready=true;render();if(first){prefill();msg('');}},err=>{if(alive&&token===seq){ready=false;el('smReport').textContent='';msg('Could not load entries: '+err.message);}});
+            }
+            unRoster=onValue(ref(db,smBase+'/rosters'+(admin?'':'/'+uid)),snap=>{if(!alive)return;teams=admin?(snap.val()||{}):{[uid]:snap.val()||{}};teamsReady=true;roster=teams[uid]||{};
+                if(edit){const pairs=Object.entries(roster).sort((a,b)=>label(a[1]).localeCompare(label(b[1])));el('smNames').innerHTML=pairs.filter(([,v])=>!v.deleted).map(([,v])=>'<option value="'+esc(label(v))+'"></option>').join('');options(el('smPick'),pairs.map(([k,v])=>[k,label(v)+(v.deleted?' (deleted)':'')]),'Choose salesman');pick();}render();},err=>{teamsReady=false;el('smReport').textContent='';msg('Could not load salesman list: '+err.message);});
+            async function save(rows){const p={};for(const {name,date,values} of rows){const id=resolveName(name),n=label(roster[id])||name,base='months/'+month()+'/'+uid+'/days/'+date+'/'+id+'/';if(p[base+'name'])throw Error('Duplicate salesman and date after matching names.');if(!roster[id])p['rosters/'+uid+'/'+id]=n;p[base+'name']=n;for(const [k,v] of Object.entries(values))p[base+k]=v;}p['months/'+month()+'/'+uid+'/label']=ownerName;await update(ref(db,smBase),p);}
+            const run=async fn=>{if(!alive||busy||currentUser!==user||!edit)return;busy=true;const controls=[...host.querySelectorAll('input,select,button,textarea')];controls.forEach(x=>x.disabled=true);try{await fn();}catch(err){msg(err.message);}finally{busy=false;controls.forEach(x=>x.disabled=false);}};
+            host.onclick=e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a||!edit)return;
+                if(busy)return;
+                if(a==='close'){paint('targets');el('smEditor').hidden=true;fileSeq++;draft=[];el('smPreview').textContent='';el('smFile').value='';host.querySelector('[data-act="'+entryMode+'"]')?.focus();return;}
+                if(['targets','actuals','import','manage'].includes(a)){
+                    if(!el('smEditor').hidden&&entryMode===a)return;
+                    entryMode=a;paint(a);msg('');el('smManage').hidden=a!=='manage';const imp=a==='import',target=a==='targets';el('smEditor').hidden=false;el('smManual').hidden=imp||a==='manage';el('smImportPanel').hidden=!imp;
+                    el('smTitle').textContent=a==='manage'?'Manage my salesmen':imp?'Import Excel / CSV':target?'Set daily targets':'Fill daily actuals';
+                    el('smSave').textContent=target?'Save targets':'Save actuals';
+                    smFields.forEach((k,i)=>el('smBox_'+k).hidden=i%2!==(target?0:1));prefill();return;}
+                run(async()=>{if(a==='template'){const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet([['Date','Salesman',...smLabels,'Remark']]),'Daily entries');XLSX.writeFile(w,'Salesman-Daily-Targets.xlsx');return;}
+                    if(!ready||!teamsReady)throw Error('Wait for salesmen and entries to load.');
+                    if(['rename','delete','restore'].includes(a)){
+                        const id=el('smPick').value,v=roster[id];if(!v)throw Error('Choose a salesman first.');const old=label(v),n=a==='rename'?smName(el('smRename').value):old,key=smPerson(n);
+                        if(a==='rename'&&(v.deleted||Object.entries(roster).some(([k,val])=>k!==id&&(k===key||smPerson(label(val))===key))))throw Error('Choose a different, unused salesman name.');
+                        if(a==='delete'&&!window.confirm('Delete '+old+' from your list and exclude their entries from all report totals? You can restore this salesman later.'))return;
+                        await set(ref(db,smBase+'/rosters/'+uid+'/'+id),a==='delete'?{name:old,deleted:true}:n);if(!alive)return;el('smName').value='';prefill();msg(a==='delete'?'Salesman deleted.':a==='restore'?'Salesman restored.':'Salesman name updated.');return;}
+                    if(a==='commit'){if(!draft.length)return;await save(draft);if(!alive)return;draft=[];el('smPreview').textContent='';el('smFile').value='';msg('Import saved online.');return;}
+                    const n=smName(el('smName').value),id=resolveName(n);if(a==='add'){await set(ref(db,smBase+'/rosters/'+uid+'/'+id),roster[id]||n);msg('Salesman saved.');return;}
+                    if(a==='save'&&entryMode!=='import'&&!el('smEditor').hidden){const date=dtDate(el('smDate').value);if(date.slice(0,7)!==month())throw Error('Choose an entry date within the selected month.');
+                    const values={};for(const k of (entryMode==='targets'?['et','rt']:['ea','ra'])){const input=el('sm_'+k);if(!input.validity.valid)throw Error('Use non-negative whole numbers.');if(input.value!=='')values[k]=dtNumber(input.value);}
+                    const remark=el('smRemark').value.trim();if(!Object.keys(values).length&&!remark)throw Error('Enter at least one number or remark.');values.remark=remark;await save([{id,name:n,date,values}]);msg(entryMode==='targets'?'Targets saved online.':'Actuals saved online.');}
+                });};
+            host.onchange=async e=>{try{const k=e.target.id;if(k==='smPick'){pick();return;}if(k==='smMonth'){const m=month();if(m){const d=cut.startsWith(m+'-')?cut:dtDays(m).at(-1);el('smThrough').value=d;if(edit)el('smDate').value=d;}connect();return;}
+                if(['smOwner','smWho','smMode','smThrough'].includes(k)){render();return;}if(['smDate','smName'].includes(k)){prefill();return;}
+                if(k==='smFile'&&edit){draft=[];el('smPreview').textContent='';const file=e.target.files[0],token=++fileSeq;if(!file)return;if(file.size>5*1024*1024)throw Error('Maximum file size: 5 MB.');
+                const rows=/\.csv$/i.test(file.name)?dtTextRows(await file.text()):null;let src=rows;if(src===null){const book=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});src=XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]],{header:1,defval:''});}
+                if(!alive||token!==fileSeq)return;draft=smImport(src,month());el('smPreview').innerHTML='<b>'+draft.length+' entries ready</b><p class="cp-muted">'+esc(draft.slice(0,4).map(r=>r.date+' · '+r.name).join(' | '))+'</p><button class="cp-btn cp-primary" data-act="commit">Save imported entries</button>';msg('Review the entries, then save.');}
+            }catch(err){msg(err.message);}};
+            paint("targets");connect();
+        }
+        dtSection.insertAdjacentHTML('afterbegin','<div class="cp-row" style="padding:14px 20px 0"><button class="cp-btn cp-primary" data-sm-tab="daily">Day-wise Targets</button><button class="cp-btn" data-sm-tab="sales">Salesman Wise Target vs Actual</button></div>');
+        dtSection.insertAdjacentHTML('beforeend','<div hidden id="smHost" style="padding:20px;min-width:0"></div>');
+        dtSection.addEventListener('click',e=>{const b=e.target.closest('[data-sm-tab]');if(b&&b.getAttribute('aria-pressed')!=='true')smTab(b.dataset.smTab==='sales');});
+        const smLogout=window.handleLogout;window.handleLogout=function(){smDispose();smLogout();};
         const dtNav=document.createElement('button');dtNav.id='navBtn_daywiseTargetsSection';dtNav.className=document.getElementById('navBtn_customProjectSection').className;dtNav.innerHTML='<span class="sidebar-icon">▦</span><span class="ml-3 sidebar-text">Day-wise Targets</span>';dtNav.onclick=()=>window.showAppSection('daywiseTargetsSection');document.getElementById('navBtn_customProjectSection').after(dtNav);
         const dtOldShow=window.showAppSection;window.showAppSection=function(id){
             if(DT.busy){if(id!=='daywiseTargetsSection')showToast('Please wait for the daily targets save to finish.');return;}
             if(id!=='daywiseTargetsSection'){DT.token++;DT.loadToken++;DT.project=null;DT.draft=null;DT.loadedMonth='';DT.data={};}
-            dtOldShow(id);if(id==='daywiseTargetsSection'){try{dtOpen();}catch(err){document.getElementById('dtDialog').textContent=err.message;}}
+            smTab(false);dtOldShow(id);if(id==='daywiseTargetsSection'){try{dtOpen();}catch(err){document.getElementById('dtDialog').textContent=err.message;}}
         };
 
         window.imStamp=imStamp;window.imReady=()=>IM.loaded&&BK.loaded&&IM.invoicesReady;
