@@ -304,6 +304,26 @@
 .acl-box label{display:flex;align-items:center;gap:7px;cursor:pointer;padding:6px 9px}.acl-box fieldset>label{font-weight:650;background:#f5f7fc}.acl-box fieldset div{display:flex;flex-wrap:wrap}.acl-box input{accent-color:#4f46e5;width:15px;height:15px}.acl-box label:has([data-kind=action]){color:#9a4e09}
 </style><style>
 #brDialog{margin:auto;width:min(1110px,96vw);max-height:92dvh;border:0;border-radius:16px;padding:0;color:#192b47;background:white;box-shadow:0 24px 70px #0f172a40;font-size:14px}
+#loginScreen{overflow-y:auto;padding:28px 0 46px}
+#loginScreen>div:first-child{flex-shrink:0;margin-block:auto}
+#loginMath{display:grid;grid-template-columns:1fr 1.1fr;gap:10px;font-size:14px;font-weight:600}
+#loginMath .math-box{display:flex;align-items:stretch;height:48px;border:1px solid #dce2eb;border-radius:10px;overflow:hidden;background:#f8fafc;margin-top:5px}
+#loginMath .math-box:focus-within{border-color:#6366f1;box-shadow:0 0 0 2px #e0e7ff}
+#mathQuestion{flex:1;display:grid;place-items:center;white-space:nowrap;font-size:18px;font-weight:750;word-spacing:4px}
+#mathRefresh,#loginMath .math-icon{display:grid;place-items:center;width:38px;flex:none;color:#334155}
+#mathRefresh{background:#ffc107;color:#172033;cursor:pointer}
+#mathRefresh:hover{background:#ffb300}
+#mathAnswer{min-width:0;width:100%;background:white;border-left:1px solid #dce2eb;padding:0 8px;font-size:15px;font-weight:400;outline:none}
+@media(max-height:760px){#loginScreen>div:last-child{display:none}#loginScreen{padding:12px 0}#loginScreen>div:first-child{padding:20px}#loginScreen>div:first-child>div:first-child{margin-bottom:14px}}
+@media(max-width:420px){#loginScreen>div:first-child{padding:16px}#loginMath .math-icon{width:30px}#mathAnswer{font-size:16px}}
+@media(max-width:355px){#loginMath{grid-template-columns:1fr}}
+#brDialog .rc-wa,#rcHsrpReportSection .rc-wa{background:#047857;color:white;border-color:#047857}
+#brDialog .rc-wa:hover,#rcHsrpReportSection .rc-wa:hover{background:#065f46}
+#brDialog [data-person]{display:block;width:156px;padding:4px 7px;margin:2px;font-size:13px}
+#brDialog #rqNote{color:#4338ca;font-size:13px;margin:7px 0}
+#brDialog #rqStats{font-weight:600;color:#334155}
+#brDialog .br-tools select{max-width:100%}
+#brDialog .br-tools label{min-width:0}
 #brDialog[open]{display:flex;flex-direction:column}#brDialog::backdrop{background:#0f172a80;backdrop-filter:blur(3px)}
 #brDialog .br-head,#brDialog .br-foot,#brDialog .br-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;padding:13px 18px}
 #brDialog>.br-head{border-bottom:1px solid #e2e8f0}#brDialog h2{font-size:19px;font-weight:750}
@@ -776,6 +796,25 @@
                 <div>
                     <label class="block text-sm font-semibold mb-1">Login PIN</label>
                     <input type="password" id="loginPin" class="w-full p-3 border rounded-xl bg-white/50" placeholder="Enter PIN">
+                </div>
+                <div>
+                    <div id="loginMath">
+                        <div>CAPTCHA
+                            <div class="math-box">
+                                <span id="mathQuestion" aria-live="polite"></span>
+                                <button type="button" id="mathRefresh" aria-label="Refresh CAPTCHA" title="Refresh CAPTCHA">
+                                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 1-8-7h3m-3-3 3 3-3 3"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div><label for="mathAnswer">Enter CAPTCHA <span class="text-red-600">*</span></label>
+                            <div class="math-box">
+                                <span class="math-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2 3 5v6c0 5 5 9 9 11 4-2 9-6 9-11V5zM8 11l3 3 5-6"/></svg></span>
+                                <input id="mathAnswer" type="text" inputmode="numeric" autocomplete="off" aria-required="true" aria-describedby="mathQuestion mathError" placeholder="Answer">
+                            </div>
+                        </div>
+                    </div>
+                    <div id="mathError" class="text-sm text-red-600" role="alert"></div>
                 </div>
                 <div id="loginError" class="hidden text-sm text-red-600 bg-red-50 p-3 rounded-lg font-medium text-center"></div>
                 <button id="loginBtn" type="submit" class="w-full bg-slate-900 text-white p-3 rounded-xl font-bold transition-all disabled:opacity-50">Loading SDK...</button>
@@ -1712,6 +1751,8 @@
 
         // State variables
         let usersDB = [];
+        const rcSettingsPath='admin_settings/rc_reminder_templates';
+        let rcTemplates={};
         let masterInvoices = [];
         // Keep unchanged invoice objects stable; process only changed Firebase children.
         const invoiceRecords = new Map();
@@ -1795,7 +1836,7 @@
           customProjectSection:['Custom Project',null,'Create / edit / delete own projects'],
           daywiseTargetsSection:['Day-wise Targets',{daily:'Day-wise Targets',sales:'Salesman Wise Target vs Actual'},'Edit daily targets','Edit salesman entries / roster'],
           reportsSection:['Reports',{summary:'Summary Report',regreport:'Reg Report',merged:'Merged Master Data',compare:'Compare Invoice',comptimeline:'Timeline Compare',projection:'Retail Projection',finratio:'Fin Ratio',modelretail:'Model-wise Retail'}],
-          rcHsrpReportSection:['RC & HSRP Report',null,'Bulk Receiving at showroom'],helpSection:['Help / Suggestion',null,'Reply / change status'],
+          rcHsrpReportSection:['RC & HSRP Report',null,'Bulk receiving, handover & WhatsApp reminders'],helpSection:['Help / Suggestion',null,'Reply / change status'],
           news:['What’s New',null,'Publish notice'],loginLogsSection:['Login Logs']
         };
         const aclSub=()=>currentUser?.subSession===true;
@@ -2099,6 +2140,7 @@
                 loginBtn.classList.remove('bg-red-600');loginBtn.classList.add('bg-indigo-600');
                 loginBtn.disabled=false;loginBtn.textContent='Sign In';
                 clearTimeout(connectionTimeout);
+                rcTemplates=snapshot.child(rcSettingsPath).val()||{};
                 const nextUsers=[];
                 snapshot.forEach(child=>{
                     if(child.key==='admin_settings')return;
@@ -2325,7 +2367,39 @@
             if (currentValue && usersDB.some(u => u && u.name === currentValue)) select.value = currentValue;
         }
 
+        const mathAnswer=document.getElementById('mathAnswer'),mathQuestion=document.getElementById('mathQuestion'),mathError=document.getElementById('mathError');
+        let mathResult;
+        function refreshLoginMath(){
+            const digit=()=>1+Math.floor(Math.random()*9);
+            let a=digit(),b=digit();
+            const op=['+','−','×'][Math.floor(Math.random()*3)];
+            if(op==='−'&&a<b)[a,b]=[b,a];
+            if(mathQuestion.textContent===a+' '+op+' '+b)a=a===9?8:a+1;
+            if(op==='−'&&a<b)[a,b]=[b,a];
+            mathResult=op==='+'?a+b:op==='−'?a-b:a*b;
+            mathQuestion.textContent=a+' '+op+' '+b;
+            mathAnswer.value='';
+            mathAnswer.removeAttribute('aria-invalid');
+            mathError.textContent='';
+        }
+        function checkLoginMath(){
+            const answer=mathAnswer.value.trim();
+            if(/^[0-9]{1,2}$/.test(answer)&&Number(answer)===mathResult){
+                refreshLoginMath();
+                return true;
+            }
+            if(answer)refreshLoginMath();
+            mathError.textContent=answer?'Incorrect CAPTCHA. Solve the new question.':'Please enter the CAPTCHA answer.';
+            mathAnswer.setAttribute('aria-invalid','true');
+            mathAnswer.focus();
+            return false;
+        }
+        document.getElementById('mathRefresh').onclick=()=>{refreshLoginMath();mathAnswer.focus();};
+        mathAnswer.oninput=()=>{mathError.textContent='';mathAnswer.removeAttribute('aria-invalid');};
+        refreshLoginMath();
+
         window.handleLogin = function() {
+            if(!checkLoginMath())return;
             const username = loginUsernameInput.value.trim().toLowerCase();
             const pin = document.getElementById('loginPin').value.trim();
             const saved = usersDB.find(u => u && u.name && u.name.toLowerCase() === username && String(u.pin) === pin);
@@ -2476,6 +2550,7 @@
                 lBtn.className = "w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg shadow-sm transition-colors text-sm";
             }
 
+            refreshLoginMath();
             if (loginUsernameInput) loginUsernameInput.value = '';
             const pinEl = document.getElementById('loginPin');
             if (pinEl) pinEl.value = '';
@@ -9181,11 +9256,11 @@
         function rcrMetrics(rows,type,start,end,basis,format){const within=value=>{const d=rcrDate(value,format);return !!d&&(!start||d>=start)&&(!end||d<=end);},items=rows.map(v=>({v,s:rcrState(v,type)})),cohort=items.filter(x=>basis==='activity'||basis==='invoice'&&within(x.v.invoiceDate)||basis==='registration'&&!!x.v.regNo&&within(x.v.registrationDate)||basis==='received'&&x.s.received&&within(x.s.receivedDate)||basis==='handover'&&x.s.handed&&within(x.s.handedDate));return [cohort.filter(x=>x.v.inv.length&&(basis!=='activity'||within(x.v.invoiceDate))),cohort.filter(x=>x.v.regNo&&(basis!=='activity'||within(x.v.registrationDate))),cohort.filter(x=>x.s.received&&(basis!=='activity'||within(x.s.receivedDate))),cohort.filter(x=>x.s.handed&&(basis!=='activity'||within(x.s.handedDate))),cohort.filter(x=>x.s.received&&!x.s.handed&&(basis!=='activity'||x.v.inv.length&&within(x.v.invoiceDate))),cohort.filter(x=>!x.s.received&&(basis!=='activity'||x.v.inv.length&&within(x.v.invoiceDate))),cohort.filter(x=>x.s.received&&!rcrDate(x.s.receivedDate,format)||x.s.handed&&!rcrDate(x.s.handedDate,format))].map(a=>a.map(x=>x.v));}
         function rcrCount(rows,type,label){const id=RCR.groups.push({rows,type,label})-1;return `<button class="bk-count" data-rcr-detail="${id}">${rows.length.toLocaleString('en-IN')}</button>`;}
         function rcrDetails(g){const headers=['Dealer','Invoice #','Invoice Date','Registration No','Registration Date','Frame / Chassis','Customer','Mobile','Master Model','Document','Status','Received Date','Received By','Handover Date','Handed By','Receiver Name','Receiver Mobile','Remark'];return {headers,rows:g.rows.map(v=>{const s=rcrState(v,g.type);return [v.dealer,v.pick('Invoice #'),v.invoiceDate,v.regNo,v.registrationDate,v.chassis,v.name,v.mobile,v.model,g.type.toUpperCase(),s.status,s.receivedDate,s.receivedBy,s.handedDate,s.handedBy,s.receiver,s.phone,s.remark];})};}
-        function rcrRender(){if(!currentUser)return;document.getElementById('brOpenBtn').style.display=brAllowed()?'':'none';document.getElementById('brOpenBtn').hidden=!brAllowed();const get=id=>document.getElementById(id).value,start=get('rcrStart'),end=get('rcrEnd'),basis=get('rcrBasis'),format=get('rcrDateFormat'),all=rcrRecords(),dealerEl=document.getElementById('rcrDealer'),selected=dealerEl.value,names=[...new Set(all.map(v=>v.dealer))].sort();dealerEl.innerHTML='<option value="all">All Dealers</option>'+names.map(n=>`<option value="${cpEsc(n)}">${cpEsc(n)}</option>`).join('');dealerEl.value=names.includes(selected)?selected:'all';const grouping=get('rcrGroup'),groupLabel=document.getElementById('rcrGroup').selectedOptions[0].textContent,rows=all.filter(v=>dealerEl.value==='all'||v.dealer===dealerEl.value),types=get('rcrType')==='both'?['rc','hsrp']:[get('rcrType')],labels=['Invoice vehicles','Registered vehicles','Total received','Handover to customer','In showroom now','Not received now','Missing event dates'];RCR.groups=[];RCR.data=[];const root=document.getElementById('rcrResult');if(start&&end&&start>end){root.innerHTML='<p class="cp-error">End date must be on or after start date.</p>';return;}
+        function rcrRender(){if(!currentUser)return;document.getElementById('brOpenBtn').style.display=brAllowed()?'':'none';document.getElementById('brOpenBtn').hidden=!brAllowed();document.querySelectorAll('[data-rc-write]').forEach(b=>{b.hidden=!brAllowed();b.style.display=b.hidden?'none':'';});const get=id=>document.getElementById(id).value,start=get('rcrStart'),end=get('rcrEnd'),basis=get('rcrBasis'),format=get('rcrDateFormat'),all=rcrRecords(),dealerEl=document.getElementById('rcrDealer'),selected=dealerEl.value,names=[...new Set(all.map(v=>v.dealer))].sort();dealerEl.innerHTML='<option value="all">All Dealers</option>'+names.map(n=>`<option value="${cpEsc(n)}">${cpEsc(n)}</option>`).join('');dealerEl.value=names.includes(selected)?selected:'all';const grouping=get('rcrGroup'),groupLabel=document.getElementById('rcrGroup').selectedOptions[0].textContent,rows=all.filter(v=>dealerEl.value==='all'||v.dealer===dealerEl.value),types=get('rcrType')==='both'?['rc','hsrp']:[get('rcrType')],labels=['Invoice vehicles','Registered vehicles','Total received','Handover to customer','In showroom now','Not received now','Missing event dates'];RCR.groups=[];RCR.data=[];const root=document.getElementById('rcrResult');if(start&&end&&start>end){root.innerHTML='<p class="cp-error">End date must be on or after start date.</p>';return;}
             document.getElementById('rcrNote').textContent=basis==='activity'?'Activity dates: invoices, registrations, receiving and handovers each use their own date. In showroom / Not received show current status only for invoices within the selected date range. One vehicle per chassis; click counts for saved details.':'Selected date basis chooses the vehicle cohort; counts show its current RC / HSRP status. One vehicle per chassis. Click any count for saved details.';
             root.innerHTML=types.map(type=>{const groupKey=v=>{const state=rcrState(v,type);return (grouping==='dealer'?v.dealer:grouping==='model'?v.model:grouping==='receivedDay'?rcrDate(state.receivedDate,format):grouping==='handedDay'?rcrDate(state.handedDate,format):state[grouping])||'Not recorded';},totals=rcrMetrics(rows,type,start,end,basis,format),groups=[...new Set(rows.map(groupKey))].sort();return `<section class="rcr-block"><h3>${type==='rc'?'RC':'HSRP'} Report</h3><div class="im-scroll"><table class="im-table"><thead><tr><th>${cpEsc(groupLabel)}</th>${labels.map(l=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${groups.map(dealer=>{const metrics=rcrMetrics(rows.filter(v=>groupKey(v)===dealer),type,start,end,basis,format);RCR.data.push([type.toUpperCase(),dealer,...metrics.map(a=>a.length)]);return `<tr><th>${cpEsc(dealer)}</th>${metrics.map((a,i)=>`<td>${rcrCount(a,type,dealer+' · '+labels[i])}</td>`).join('')}</tr>`;}).join('')||'<tr><td colspan="8">No accessible vehicle records</td></tr>'}</tbody><tfoot><tr><th>Grand Total</th>${totals.map((a,i)=>`<th>${rcrCount(a,type,labels[i])}</th>`).join('')}</tr></tfoot></table></div></section>`;}).join('');RCR.headers=['Document',groupLabel,...labels];}
         const rcrNav=document.createElement('button');rcrNav.id='navBtn_rcHsrpReportSection';rcrNav.className='w-full flex items-center p-3 rounded-lg hover:bg-indigo-50 text-slate-600 transition-colors';rcrNav.innerHTML='<span class="sidebar-icon" aria-hidden="true">▤</span><span class="ml-3 font-medium text-sm sidebar-text whitespace-nowrap">RC &amp; HSRP Report</span>';rcrNav.onclick=()=>window.showAppSection('rcHsrpReportSection');document.getElementById('navBtn_reportsSection').after(rcrNav);
-        document.getElementById('reportsSection').insertAdjacentHTML('afterend',`<section id="rcHsrpReportSection" class="hidden flex-col bg-white rounded-xl border border-slate-200 rcr-panel"><div class="cp-row cp-spread"><h2>RC &amp; HSRP Report</h2><div class="cp-row"><button hidden class="cp-btn cp-primary" id="brOpenBtn" data-rcr="receive">Bulk Receiving</button><button class="cp-btn" data-rcr="export">Export Summary CSV</button></div></div><div class="cp-toolbar"><label>Start<input class="cp-input" type="date" id="rcrStart"></label><label>End<input class="cp-input" type="date" id="rcrEnd"></label><label>Document<select class="im-select" id="rcrType"><option value="both">RC + HSRP</option><option value="rc">RC</option><option value="hsrp">HSRP</option></select></label><label>View dates by<select class="im-select" id="rcrBasis"><option value="activity">Activity — each event date</option><option value="invoice">Invoice date</option><option value="registration">Registration date</option><option value="received">Receiving date</option><option value="handover">Customer handover date</option></select></label><label>Group by<select class="im-select" id="rcrGroup"><option value="dealer">Dealer</option><option value="receivedBy">Received by staff</option><option value="handedBy">Handed by staff</option><option value="receivedDay">Receiving day</option><option value="handedDay">Handover day</option><option value="model">Master Model</option></select></label><label>Dealer<select class="im-select" id="rcrDealer"><option value="all">All Dealers</option></select></label><label>Saved slash-date format<select class="im-select" id="rcrDateFormat"><option value="dmy">DD/MM/YYYY</option><option value="mdy">MM/DD/YYYY</option></select></label><button class="cp-btn" data-rcr="mtd">This Month</button><button class="cp-btn" data-rcr="last">Last Month</button><button class="cp-btn" data-rcr="refresh">Refresh</button></div><p class="cp-muted" id="rcrNote"></p><div id="rcrResult"></div></section>`);
+        document.getElementById('reportsSection').insertAdjacentHTML('afterend',`<section id="rcHsrpReportSection" class="hidden flex-col bg-white rounded-xl border border-slate-200 rcr-panel"><div class="cp-row cp-spread"><h2>RC &amp; HSRP Report</h2><div class="cp-row"><button hidden class="cp-btn cp-primary" id="brOpenBtn" data-rcr="receive">Bulk Receiving</button><button hidden data-rc-write class="cp-btn" data-rcr="handoff">Bulk Customer Handover</button><button class="cp-btn" data-rcr="age">Ageing Report</button><button hidden data-rc-write class="cp-btn rc-wa" data-rcr="wa">WhatsApp Reminder</button><button class="cp-btn" data-rcr="export">Export Summary CSV</button></div></div><div class="cp-toolbar"><label>Start<input class="cp-input" type="date" id="rcrStart"></label><label>End<input class="cp-input" type="date" id="rcrEnd"></label><label>Document<select class="im-select" id="rcrType"><option value="both">RC + HSRP</option><option value="rc">RC</option><option value="hsrp">HSRP</option></select></label><label>View dates by<select class="im-select" id="rcrBasis"><option value="activity">Activity — each event date</option><option value="invoice">Invoice date</option><option value="registration">Registration date</option><option value="received">Receiving date</option><option value="handover">Customer handover date</option></select></label><label>Group by<select class="im-select" id="rcrGroup"><option value="dealer">Dealer</option><option value="receivedBy">Received by staff</option><option value="handedBy">Handed by staff</option><option value="receivedDay">Receiving day</option><option value="handedDay">Handover day</option><option value="model">Master Model</option></select></label><label>Dealer<select class="im-select" id="rcrDealer"><option value="all">All Dealers</option></select></label><label>Saved slash-date format<select class="im-select" id="rcrDateFormat"><option value="dmy">DD/MM/YYYY</option><option value="mdy">MM/DD/YYYY</option></select></label><button class="cp-btn" data-rcr="mtd">This Month</button><button class="cp-btn" data-rcr="last">Last Month</button><button class="cp-btn" data-rcr="refresh">Refresh</button></div><p class="cp-muted" id="rcrNote"></p><div id="rcrResult"></div></section>`);
         // Showroom receiving uses the same fields as Vehicle Search.
         const brDocs=['rc','hsrp'];
         function brAllowed(){
@@ -9256,7 +9331,22 @@
           }
           return groups.flat().slice(0,20);
         }
-        function brAdd(basket,idx,input,mode){
+        function rcPhone(raw){
+          const n=String(raw||'').replace(/[\s()+-]/g,'').replace(/^(91|0)(?=[6-9]\d{9}$)/,'');
+          return /^[6-9]\d{9}$/.test(n)?n:'';
+        }
+        function brReason(v,t,handoff){
+          const status=brStatus(v,t);
+          return handoff?(status==='Received'?'':status||'Not received'):status;
+        }
+        function rcDeliver(t,date,by,row){
+          const l=t.toUpperCase(),name=row.recipient.trim(),mobile=rcPhone(row.phone);
+          if(!name||!mobile)throw Error('Check receiver name and mobile for '+row.v.chassis);
+          return {[t+'_handed_over']:true,[t+'_handed_date']:date,[t+'_handed_by']:by,
+            [t+'_handed_to']:name,[t+'_handed_mobile']:mobile,[l+' Status']:'Delivered',
+            [l+' Handover Date']:date,[l+' Handover By']:by,[l+' Receiver Name']:name,[l+' Receiver Mobile']:mobile};
+        }
+        function brAdd(basket,idx,input,mode,handoff=false){
           const rejected=[],selected=mode==='both'?brDocs:[mode];
           let added=0,skipped=0;
           for(const token of input.split(/[\n\r,;\t]+/).map(s=>s.trim()).filter(Boolean)){
@@ -9267,29 +9357,30 @@
             if(old&&old.fingerprint!==item.fingerprint){rejected.push([token,'Record changed — remove and add again']);continue;}
             const docs=new Set(old?.docs);
             for(const t of selected){
-              if(brStatus(item.v,t)||docs.has(t)){skipped++;continue;}
+              if(brReason(item.v,t,handoff)||docs.has(t)){skipped++;continue;}
               docs.add(t);added++;
             }
-            if(docs.size)basket.set(id,{...item,docs});
-            else rejected.push([token,'Already received or delivered']);
+            if(docs.size)basket.set(id,{...item,docs,recipient:old?.recipient??String(item.v.name||''),phone:old?.phone??rcPhone(item.v.mobile)});
+            else rejected.push([token,handoff?'Not in showroom or already handed over':'Already received or delivered']);
           }
           return {added,skipped,rejected};
         }
-        function brPatch(basket,idx,date,by){
+        function brPatch(basket,idx,date,by,handoff=false){
           const patch={};
           for(const [id,row] of basket){
             const fresh=idx.vehicles.get(id);
             if(!fresh||fresh.blocked||fresh.fingerprint!==row.fingerprint)throw Error('Vehicle '+row.v.chassis+' changed. Remove and add it again.');
             for(const t of row.docs){
-              if(!brDocs.includes(t)||brStatus(fresh.v,t))throw Error(row.v.chassis+' · '+t.toUpperCase()+' status changed. Remove and add again.');
-              const fields=brFields(t,date,by);
+              if(!brDocs.includes(t)||brReason(fresh.v,t,handoff))throw Error(row.v.chassis+' · '+t.toUpperCase()+' status changed. Remove and add again.');
+              const fields=handoff?rcDeliver(t,date,by,row):brFields(t,date,by);
               for(const [root,list] of [['invoices',fresh.v.inv],['registrations',fresh.v.reg]])
                 for(const r of list)for(const [key,val] of Object.entries(fields))patch[root+'/'+r.__fbKey+'/'+key]=val;
             }
           }
           return patch;
         }
-        function brOpen(){
+        function brOpen(handoff=false){
+          const action=handoff?'Hand over to customer':'Receive at showroom';
           if(!brAllowed()||aclPage!=='rcHsrpReportSection')return;
           if(!IM.invoicesReady||!VAHAN.ready)return showToast('Wait for invoices and registrations to finish loading.');
           if(document.getElementById('brDialog'))return;
@@ -9302,27 +9393,27 @@
             return index;
           }
           dialog.id='brDialog';dialog.setAttribute('aria-labelledby','brHeading');
-          dialog.innerHTML=`<div class="br-head"><div><h2 id="brHeading">Bulk Receiving</h2><small>Receive at showroom · ${cpEsc(owner.name)} · ${cpToday()}</small></div><button class="cp-btn" data-close>Close</button></div>
+          dialog.innerHTML=`<div class="br-head"><div><h2 id="brHeading">${handoff?'Bulk Customer Handover':'Bulk Receiving'}</h2><small>${action} · ${cpEsc(owner.name)} · ${cpToday()}</small></div><button class="cp-btn" data-close>Close</button></div>
           <div class="br-body"><div class="br-tools"><label>Document<select class="im-select" id="brMode"><option value="rc">RC only</option><option value="hsrp">HSRP only</option><option value="both">RC + HSRP</option></select></label>
           <label style="flex:1;min-width:190px">Frame # / Chassis, Registration or Invoice Number<textarea id="brInput" autocomplete="off" aria-autocomplete="list" aria-controls="brMatches" rows="2" class="cp-input" placeholder="Type frame number, last 4–6 digits or paste a list"></textarea></label>
           <button class="cp-btn cp-primary" data-add>+ Add to basket</button></div>
           <div id="brMatches" role="listbox" aria-label="Matching vehicles" hidden></div>
           <small>Type 2+ characters to search by frame, registration, invoice, name or mobile. Click a match or use ↑ ↓ and Enter to add. Shift + Enter for a new line.</small>
           <div id="brFeedback" role="status"></div><div class="br-head"><strong id="brCount"></strong><button class="cp-btn" data-clear>Clear basket</button></div>
-          <div class="br-scroll"><table><thead><tr><th>#</th><th>Registration / Frame #</th><th>Customer / Model</th><th>Dealer / Invoice</th><th>RC</th><th>HSRP</th><th></th></tr></thead><tbody id="brRows"></tbody></table></div></div>
-          <div class="br-foot"><strong id="brTotal"></strong><button class="cp-btn cp-primary" data-save>Receive at showroom</button></div>`;
+          <div class="br-scroll"><table><thead><tr><th>#</th><th>Registration / Frame #</th><th>Customer / Model</th><th>Dealer / Invoice</th>${handoff?'<th>Receiver · Verify name & mobile</th>':''}<th>RC</th><th>HSRP</th><th></th></tr></thead><tbody id="brRows"></tbody></table></div></div>
+          <div class="br-foot"><strong id="brTotal"></strong><button class="cp-btn cp-primary" data-save>${action}</button></div>`;
           document.body.append(dialog);
           const el=q=>dialog.querySelector(q),input=el('#brInput'),save=el('[data-save]'),feedback=el('#brFeedback');
           function draw(){
             const totals={rc:0,hsrp:0};
             const pair=(a,b)=>cpEsc(a||'—')+'<small>'+cpEsc(b||'—')+'</small>';
-            el('#brRows').innerHTML=[...basket.values()].map(({id,v,number,invoice,docs,frameLabel},i)=>{
+            el('#brRows').innerHTML=[...basket.values()].map(({id,v,number,invoice,docs,frameLabel,recipient,phone},i)=>{
               const cells=brDocs.map(t=>{
-                const state=brStatus(v,t);if(docs.has(t))totals[t]++;
+                const state=brReason(v,t,handoff);if(docs.has(t))totals[t]++;
                 return '<td>'+(state?'<small>'+state+'</small>':'<input type="checkbox" data-id="'+id+'" data-doc="'+t+'" aria-label="'+t.toUpperCase()+' '+id+'" '+(docs.has(t)?'checked':'')+'>')+'</td>';
               }).join('');
-              return '<tr><td>'+(i+1)+'</td><td>'+pair(number,frameLabel)+'</td><td>'+pair(v.name,v.model)+'</td><td>'+pair(v.dealer,invoice)+'</td>'+cells+'<td><button data-remove="'+id+'">Remove</button></td></tr>';
-            }).join('')||'<tr><td colspan="7" style="text-align:center;padding:26px">Add vehicles above to verify their details here.</td></tr>';
+              return '<tr><td>'+(i+1)+'</td><td>'+pair(number,frameLabel)+'</td><td>'+pair(v.name,v.model)+'</td><td>'+pair(v.dealer,invoice)+'</td>'+(handoff?`<td><input class="cp-input" data-person="recipient" data-id="${id}" aria-label="Receiver name" placeholder="Receiver name" maxlength="90" value="${cpEsc(recipient)}"><input class="cp-input" data-person="phone" data-id="${id}" aria-label="Receiver mobile" placeholder="10-digit mobile" inputmode="tel" value="${cpEsc(phone)}"></td>`:'')+cells+'<td><button data-remove="'+id+'">Remove</button></td></tr>';
+            }).join('')||'<tr><td colspan="'+(handoff?8:7)+'" style="text-align:center;padding:26px">Add vehicles above to verify their details here.</td></tr>';
             el('#brCount').textContent='Basket · '+basket.size+' vehicles';
             el('#brTotal').textContent='RC: '+totals.rc+'   ·   HSRP: '+totals.hsrp;
             save.disabled=busy||!basket.size||[...basket.values()].some(x=>!x.docs.size);
@@ -9332,8 +9423,8 @@
             hideMatches();
             if(busy||currentUser!==owner||!brAllowed())return;
             if(!input.value.trim()){feedback.textContent='Enter a vehicle number first.';input.focus();return;}
-            const {added,skipped,rejected}=brAdd(basket,lookup(),input.value,el('#brMode').value);
-            feedback.textContent=added+' documents added.'+(skipped?' '+skipped+' duplicate or completed selections skipped.':'');
+            const {added,skipped,rejected}=brAdd(basket,lookup(),input.value,el('#brMode').value,handoff);
+            feedback.textContent=added+' documents added.'+(skipped?' '+skipped+' duplicate or unavailable selections skipped.':'');
             if(rejected.length)feedback.innerHTML+='<details open><summary>'+rejected.length+' not added</summary>'+rejected.map(([n,why])=>cpEsc(n)+' · '+why).join('<br>')+'</details>';
             input.value='';draw();input.focus();
           }
@@ -9353,7 +9444,7 @@
               matches=brSuggestions(lookup(),q);
               list.innerHTML=matches.map(({v,number,invoice,id,blocked,frameLabel},i)=>{
                 const info=[v.name,v.model,v.dealer].filter(Boolean).join(' · ');
-                const status=blocked?'Verify in Vehicle Search':brDocs.map(t=>t.toUpperCase()+': '+(brStatus(v,t)||(basket.get(id)?.docs.has(t)?'In basket':'Pending'))).join(' · ');
+                const status=blocked?'Verify in Vehicle Search':brDocs.map(t=>t.toUpperCase()+': '+(basket.get(id)?.docs.has(t)?'In basket':brReason(v,t,handoff)||(handoff?'Ready':'Pending'))).join(' · ');
                 return '<div role="option" aria-selected="false" id="brOpt'+i+'" data-pos="'+i+'"><span><b>'+cpEsc(number||frameLabel)+'</b> · '+cpEsc(info)+'<small>'+cpEsc([number&&('Frame # '+frameLabel),invoice].filter(Boolean).join(' · '))+'</small></span><span>'+cpEsc(status)+'</span></div>';
               }).join('')||'<p>No matching vehicle found.</p>';
               list.hidden=false;list.scrollTop=0;
@@ -9385,9 +9476,13 @@
             }
             if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(active>=0)choose(active);else add();}
           };
+          el('#brRows').oninput=e=>{
+            const {person,id}=e.target.dataset;
+            if(handoff&&basket.has(id)&&['recipient','phone'].includes(person))basket.get(id)[person]=e.target.value;
+          };
           dialog.onchange=e=>{
             const {id,doc}=e.target.dataset;if(!id||busy)return;
-            const row=basket.get(id);if(!row||brStatus(row.v,doc))return;
+            const row=basket.get(id);if(!row||brReason(row.v,doc,handoff))return;
             if(e.target.checked)row.docs.add(doc);else row.docs.delete(doc);
             feedback.textContent=row.docs.size?'':'Select a document or remove this vehicle.';draw();
           };
@@ -9403,27 +9498,306 @@
             if(b!==save||save.disabled||owner!==currentUser||!brAllowed()||aclPage!=='rcHsrpReportSection')return;
             if(input.value.trim()){feedback.textContent='Add or clear the numbers still in the input box first.';input.focus();return;}
             if(!brConnected){feedback.textContent='Disconnected. Reconnect and retry. Your basket is retained.';return;}
-            if(!confirm('Receive at showroom for '+basket.size+' vehicles?\n'+el('#brTotal').textContent+'\nReceived by: '+owner.name))return;
+            if(handoff)for(const row of basket.values()){
+              if(!row.recipient.trim()||!rcPhone(row.phone)){
+                feedback.textContent='Verify receiver name and 10-digit mobile: '+row.frameLabel;
+                el('[data-person="'+(!row.recipient.trim()?'recipient':'phone')+'"][data-id="'+row.id+'"]').focus();return;
+              }
+            }
+            if(!confirm(action+' for '+basket.size+' vehicles?\n'+el('#brTotal').textContent+(handoff?'\nConfirm actual delivery and receiver details for every selected document.\nHanded by: ':'\nReceived by: ')+owner.name))return;
             busy=true;dialog.inert=true;save.textContent='Saving…';
             try{
               if(invoiceBatchTimer!==null)flushInvoiceBatch();
               if(registrationBatchTimer!==null)flushRegistrationBatch();
-              const patch=brPatch(basket,brIndex(),cpToday(),owner.name);
+              const patch=brPatch(basket,brIndex(),cpToday(),owner.name,handoff);
               await update(ref(db),patch);
             }catch(err){
               feedback.textContent='Not saved. '+err.message;feedback.scrollIntoView({block:'nearest'});return;
-            }finally{busy=false;dialog.inert=false;save.textContent='Receive at showroom';}
+            }finally{busy=false;dialog.inert=false;save.textContent=action;}
             if(currentUser!==owner)return;
-            const message='Received at showroom · '+el('#brTotal').textContent;
+            const message=(handoff?'Handed to customer · ':'Received at showroom · ')+el('#brTotal').textContent;
             dialog.close();showToast(message);fastRefresh('invoices');
+            if(!handoff&&confirm('Open WhatsApp reminders for the vehicles just received?')){
+              dialog.remove();rcQueue(true,new Set(basket.keys()));
+            }
           };
           draw();dialog.showModal();input.focus();
+        }
+
+        function rcPending(v,t,today,format){
+          const status=brStatus(v,t);
+          if(status==='Delivered')return null;
+          const ready=status==='Received';
+          const raw=ready?rcrState(v,t).receivedDate:v.registrationDate||v.invoiceDate;
+          const date=rcrDate(raw,format);
+          const days=date&&date<=today?(Date.parse(today)-Date.parse(date))/86400000:null;
+          return {t,ready,date,days,from:ready?'Received':v.registrationDate?'Registered':'Invoiced',
+            band:days===null?4:days<=7?0:days<=15?1:days<=30?2:3};
+        }
+        const rcText='नमस्कार {name} जी 🙏\n\nआपके वाहन *{vehicle}* की *{documents}* हमारे शोरूम पर प्राप्त हो गई है। कृपया अपनी सुविधानुसार शोरूम पर आकर प्राप्त करें।\n\nधन्यवाद\n*{dealer}*';
+        function rcDealerKey(name){
+          const k=normalizeMatchStr(name);
+          return k&&k!=='unlinkedregistration'?'d_'+k:'';
+        }
+        function rcOwnDealer(user){
+          return String(user.dealer||user.dealership||user.showroom||user.name||'').trim();
+        }
+        function rcDealerMessage(v,number,docs){
+          const saved=rcTemplates[rcDealerKey(v.dealer)];
+          const contact=String(saved?.contact||'');
+          const template=String(saved?.text||rcText);
+          const values={name:v.name||'ग्राहक',vehicle:[number||v.chassis,v.model].filter(Boolean).join(' · '),
+            documents:docs.join(' एवं ').toUpperCase(),dealer:v.dealer,contact};
+          const msg=template.replace(/\{(name|vehicle|documents|dealer|contact)\}/g,(_,k)=>values[k]);
+          return contact&&!template.includes('{contact}')?msg+'\nसंपर्क: '+contact:msg;
+        }
+        function rcMessageExcel(rows){
+          if(!window.XLSX)return 'Excel is still loading. Please retry.';
+          const values=[['Number','Message']];
+          for(const {v,number,docs,blocked} of rows){
+            const phone=rcPhone(v.mobile);
+            if(blocked||!phone||!docs.length)continue;
+            values.push([Number(phone),rcDealerMessage(v,number,docs.map(x=>x.t))]);
+          }
+          const count=values.length-1,skipped=rows.length-count;
+          if(!count)return rows.length?'No eligible messages. Check mobile numbers and vehicle records.':'No messages match these filters.';
+          const book=XLSX.utils.book_new(),sheet=XLSX.utils.aoa_to_sheet(values);
+          sheet['!cols']=[{width:14},{width:75}];
+          XLSX.utils.book_append_sheet(book,sheet,'Messages');
+          XLSX.writeFile(book,'WhatsApp_Messages_'+cpToday()+'.xlsx',{bookType:'xlsx'});
+          return count+' messages exported.'+(skipped?' '+skipped+' skipped. Check mobile numbers or vehicle records.':'');
+        }
+        function rcQueue(wa,subset=null){
+          const owner=currentUser,can=()=>owner&&currentUser===owner&&aclPage==='rcHsrpReportSection'&&aclCan(aclPage)&&(!wa||brAllowed());
+          if(!can()||document.getElementById('brDialog'))return;
+          if(!IM.invoicesReady||!VAHAN.ready)return showToast('Wait for invoices and registrations to finish loading.');
+          const val=k=>document.getElementById('rcr'+k).value,format=val('DateFormat'),start=val('Start'),end=val('End');
+          const bands=['0–7 days','8–15 days','16–30 days','31+ days','Check date'];
+          const d=document.createElement('dialog'),el=q=>d.querySelector(q);
+          let data=[],rows=[],page=0,band=-1,opened=null,busy=false;
+          const admin=owner.role==='Admin'&&!aclSub(),editable=wa&&(admin||owner.role==='User');
+          const dealerOptions=new Map();
+          if(editable){
+            const names=admin?[...Array.from(document.getElementById('rcrDealer').options).slice(1).map(o=>o.value),
+              ...usersDB.filter(u=>u.role==='User').map(rcOwnDealer)]:[rcOwnDealer(owner)];
+            for(const name of names){
+              const key=rcDealerKey(name);
+              if(key&&!dealerOptions.has(key))dealerOptions.set(key,name);
+            }
+          }
+          d.id='brDialog';d.setAttribute('aria-labelledby','rcTitle');
+          d.innerHTML=`<div class="br-head"><div><h2 id="rcTitle">${wa?'WhatsApp Reminder':'RC & HSRP Ageing Report'}</h2>
+          <small>${wa?'Only documents in the showroom. Send in WhatsApp, then confirm here.':'Waiting since registration (invoice if missing) or showroom receipt · Age as of '+cpToday()}</small></div>
+          <button class="cp-btn" data-act="close">Close</button></div><div class="br-body">
+          <div class="br-tools" style="justify-content:flex-start">
+          <label>Dealer<select class="im-select" id="rqDealer">${document.getElementById('rcrDealer').innerHTML}</select></label>
+          <label>Document<select class="im-select" id="rqDoc"><option value="both">RC + HSRP</option><option value="rc">RC</option><option value="hsrp">HSRP</option></select></label>
+          ${wa?`<label>Reminder<select class="im-select" id="rqHistory"><option value="">All</option><option value="new">Never reminded</option><option value="sent">Reminded</option></select></label>
+          <label>Waiting<select class="im-select" id="rqDays"><option value="">Any age</option>${[3,7,15,30].map(n=>'<option value="'+n+'">'+n+'+ days</option>').join('')}</select></label>`:
+          '<label>Status<select class="im-select" id="rqStatus"><option value="">All pending</option><option value="wait">Not received</option><option value="ready">In showroom</option></select></label>'}
+          <label>Invoice dates<select class="im-select" id="rqRange"><option value="all">All dates</option><option value="range">${cpEsc(start||'Start')} → ${cpEsc(end||'Today')}</option></select></label>
+          <label>Search<input id="rqSearch" class="cp-input" placeholder="Vehicle / customer"></label>
+          <button class="cp-btn" data-act="refresh">Refresh</button></div>
+          ${subset?'<button class="cp-btn" data-act="all">Just received · Show all vehicles</button>':''}
+          ${editable?`<details id="rqSettings" style="margin-top:12px;border:1px solid #dce5ef;border-radius:10px;padding:12px">
+          <summary style="cursor:pointer;font-weight:650;color:#3730a3">Message settings</summary>
+          <div class="cp-row" style="margin:10px 0">
+          <label style="flex:1;min-width:0">Dealer for this template<select class="im-select" style="max-width:100%" id="rqTarget" ${admin?'':'disabled'}>
+          ${admin?'<option value="">Choose dealer</option>':''}${Array.from(dealerOptions,([key,name])=>'<option value="'+key+'">'+cpEsc(name)+'</option>').join('')}</select></label>
+          <label>Dealer contact number<input class="cp-input" type="tel" id="rqContact" placeholder="Optional" maxlength="22"></label></div>
+          <label>WhatsApp message<textarea class="cp-input" rows="6" maxlength="1200" id="rqTemplate"></textarea></label>
+          <small>Keep {vehicle} and {documents}. Optional: {name}, {dealer}, {contact}. Contact is added at the end if omitted.</small>
+          <div class="cp-row" style="margin-top:10px"><button class="cp-btn cp-primary" data-act="template">Save template</button><button class="cp-btn" data-act="resetTemplate">Restore default</button><span id="rqFeedback" role="status" style="font-size:13px"></span></div></details>`:''}
+          <div id="rqStats" class="cp-row" style="margin:12px 0"></div><div role="status" id="rqNote"></div>
+          <div class="br-scroll"><table><thead><tr><th>Registration / Frame</th><th>Customer / Mobile</th><th>Dealer / Model</th>
+          ${wa?'<th>Ready · Days</th><th>Reminder history</th><th>Action</th>':'<th>Document</th><th>Status</th><th>From</th><th>Days</th>'}</tr></thead><tbody></tbody></table></div>
+          </div><div class="br-foot"><strong id="rqCount"></strong><div class="cp-row"><button class="cp-btn" data-act="prev">Previous</button><button class="cp-btn" data-act="next">Next</button>${wa?'<button class="cp-btn rc-wa" data-act="messagesExcel">Download Message Excel</button>':'<button class="cp-btn" data-act="export">Export CSV</button>'}</div></div>`;
+          document.body.append(d);
+          el('#rqDealer').value=subset?'all':val('Dealer');el('#rqDoc').value=subset?'both':val('Type');
+          if(!wa)el('#rqRange').value='range';
+          const note=m=>el('#rqNote').textContent=m;
+          let editing='',original='',dirty=false;
+          function templateStatus(text,error=false){
+            const n=el('#rqFeedback');n.style.color=error?'#be123c':'#047857';n.textContent=text;
+          }
+          function editor(key){
+            editing=dealerOptions.has(key)?key:'';
+            const saved=rcTemplates[editing];
+            original=JSON.stringify(saved||null);dirty=false;
+            el('#rqTarget').value=editing;
+            el('#rqContact').value=saved?.contact||'';
+            el('#rqTemplate').value=saved?.text||rcText;
+            for(const n of d.querySelectorAll('#rqContact,#rqTemplate,[data-act=template],[data-act=resetTemplate]'))n.disabled=!editing;
+            templateStatus(!editing?'Select one dealer to edit.':saved?'Custom template':'Default message');
+          }
+          if(editable){
+            editor(admin?rcDealerKey(el('#rqDealer').value):rcDealerKey(rcOwnDealer(owner)));
+            el('#rqTarget').onchange=e=>{
+              e.stopPropagation();
+              if(dirty&&!confirm('Discard unsaved changes?')){e.target.value=editing;return;}
+              editor(e.target.value);
+            };
+            el('#rqSettings').oninput=e=>{
+              if(e.target.id==='rqTarget')return;
+              dirty=true;templateStatus('Unsaved changes');
+            };
+            el('#rqSettings').ontoggle=()=>{if(!dirty&&!busy&&el('#rqSettings').open)editor(editing);};
+          }
+          function syncPending(){
+            if(invoiceBatchTimer!==null)flushInvoiceBatch();
+            if(registrationBatchTimer!==null)flushRegistrationBatch();
+          }
+          function load(){
+            syncPending();
+            const today=cpToday();
+            const source=wa?[...brIndex().vehicles.values()]:rcrRecords(true).map(v=>({v,id:normalizeMatchStr(v.chassis),number:v.regNo}));
+            data=[];
+            for(const item of source){
+              const {id,v}=item;
+              if(subset&&!subset.has(id))continue;
+              const docs=brDocs.map(t=>rcPending(v,t,today,format)).filter(x=>x&&(!wa||x.ready));
+              if(!docs.length)continue;
+              const log=wa?Object.values(Object.assign({},...v.inv.concat(v.reg).map(r=>r.rcReminderLog||{}))).sort((a,b)=>b.at-a.at):[];
+              data.push({...item,docs,log,date:rcrDate(v.invoiceDate,format),search:normalizeMatchStr([v.name,v.mobile,v.chassis,item.number,item.invoice||v.pick('Invoice #')].join(' '))});
+            }
+            filter();
+          }
+          function filter(){
+            page=0;rows=[];
+            const q=normalizeMatchStr(el('#rqSearch').value),dealer=el('#rqDealer').value,type=el('#rqDoc').value;
+            for(const item of data){
+              if(dealer!=='all'&&item.v.dealer!==dealer||q&&!item.search.includes(q))continue;
+              if(el('#rqRange').value==='range'&&(!item.date||start&&item.date<start||end&&item.date>end))continue;
+              const docs=item.docs.filter(x=>type==='both'||x.t===type);
+              if(!docs.length)continue;
+              if(wa){
+                const min=+el('#rqDays').value,h=el('#rqHistory').value;
+                if(min&&!docs.some(x=>x.days>=min))continue;
+                const log=item.log.filter(l=>docs.some(x=>l.docs?.includes(x.t)));
+                if(h==='new'&&log.length||h==='sent'&&!log.length)continue;
+                rows.push({...item,docs,log,age:Math.max(...docs.map(x=>x.days??-1))});
+              }else for(const x of docs){
+                const status=el('#rqStatus').value;
+                if(!status||status===(x.ready?'ready':'wait'))rows.push({...item,x,age:x.days??-1});
+              }
+            }
+            rows.sort((a,b)=>b.age-a.age);
+            const stats=el('#rqStats');
+            if(!wa){
+              const counts=bands.map((_,i)=>rows.filter(r=>r.x.band===i).length);
+              stats.innerHTML=['All pending',...bands].map((b,i)=>`<button class="cp-btn ${i-1===band?'cp-primary':''}" data-band="${i-1}">${b} · ${i?counts[i-1]:rows.length}</button>`).join('');
+              if(band>=0)rows=rows.filter(r=>r.x.band===band);
+            }else stats.textContent='RC: '+rows.filter(r=>r.docs.some(x=>x.t==='rc')).length+' · HSRP: '+rows.filter(r=>r.docs.some(x=>x.t==='hsrp')).length;
+            render();
+          }
+          const pair=(a,b)=>cpEsc(a||'—')+'<small>'+cpEsc(b||'—')+'</small>';
+          const display=l=>cpEsc(new Date(l.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}))+' · '+cpEsc(l.by)+' · '+cpEsc(l.docs.join('+').toUpperCase());
+          function render(){
+            const first=page*50,last=Math.min(first+50,rows.length);
+            el('#rqCount').textContent=(last?first+1:0)+'–'+last+' of '+rows.length+(wa?' vehicles':' documents');
+            el('[data-act=prev]').disabled=!page;el('[data-act=next]').disabled=last>=rows.length;
+            el('tbody').innerHTML=rows.slice(first,last).map(({v,id,number,docs,blocked,log,x},i)=>{
+              const common='<tr><td>'+pair(number,v.chassis)+'</td><td>'+pair(v.name,v.mobile)+'</td><td>'+pair(v.dealer,v.model)+'</td>';
+              if(!wa)return common+`<td>${x.t.toUpperCase()}</td><td>${x.ready?'In showroom':'Not received'}</td><td>${pair(x.date,x.from)}</td><td><b>${x.days??'Check date'}</b></td></tr>`;
+              const action=blocked?'Verify record':!rcPhone(v.mobile)?'Check mobile':opened?.id===id?
+                '<button class="cp-btn rc-wa" data-act="sent">Confirm sent</button> <button class="cp-btn" data-act="cancel">Cancel</button>':
+                '<button class="cp-btn rc-wa" data-act="send">WhatsApp</button>';
+              return common+`<td>${docs.map(a=>a.t.toUpperCase()+' · '+(a.days??'—')).join('<br>')}</td><td>${log.length?'<details><summary>'+log.length+' · '+display(log[0])+'</summary>'+log.slice(1).map(display).join('<br>')+'</details>':'Never'}</td><td data-index="${first+i}">${action}</td></tr>`;
+            }).join('')||'<tr><td colspan="7" style="text-align:center;padding:24px">No pending records in this view.</td></tr>';
+          }
+          function verify(row){
+            syncPending();
+            const item=brIndex().vehicles.get(row.id);
+            if(!item||item.blocked||item.fingerprint!==row.fingerprint||!rcPhone(item.v.mobile)||rcPhone(item.v.mobile)!==rcPhone(row.v.mobile)||row.docs.some(x=>brStatus(item.v,x.t)!=='Received'))throw Error('Record changed. Refresh before continuing.');
+            return item;
+          }
+          d.onchange=e=>{if(e.target.matches('select')){
+            if(e.target.id==='rqDealer'&&editable&&admin&&!dirty&&!busy)editor(rcDealerKey(e.target.value));
+            band=-1;filter();
+          }};
+          el('#rqSearch').oninput=filter;
+          d.oncancel=e=>{if(busy)e.preventDefault();};
+          d.onclose=()=>d.remove();
+          d.onclick=async e=>{
+            const b=e.target.closest('button');if(!b||busy)return;
+            const a=b.dataset.act;
+            if(a==='close'||!can())return d.close();
+            if(b.dataset.band!==undefined){band=+b.dataset.band;return filter();}
+            if(a==='prev'||a==='next'){page+=a==='prev'?-1:1;render();el('.br-scroll').scrollTop=0;return;}
+            if(a==='all'){subset=null;b.remove();return load();}
+            if(a==='refresh')return load();
+            if(a==='export'&&!wa)return exportCSV([['Dealer','Frame','Registration','Customer','Model','Document','Status','Basis','Date','Days'],...rows.map(({v,x})=>[v.dealer,v.chassis,v.regNo,v.name,v.model,x.t.toUpperCase(),x.ready?'In showroom':'Not received',x.from,x.date,x.days??'Check date'])],'RC_HSRP_ageing_'+cpToday()+'.csv');
+            if(!wa)return;
+            try{
+              if(a==='messagesExcel'){
+                if(opened)return note('Confirm or cancel the open reminder first.');
+                if(dirty)return note('Save your message settings before downloading.');
+                load();
+                return note(rcMessageExcel(rows));
+              }
+              if(a==='cancel'){opened=null;note('');return render();}
+              if(editable&&(a==='template'||a==='resetTemplate')){
+                const key=editing,name=dealerOptions.get(key),reset=a==='resetTemplate';
+                if(!name||!admin&&key!==rcDealerKey(rcOwnDealer(owner)))return templateStatus('Select your dealer.',true);
+                if(!brConnected)return templateStatus('Reconnect and try again.',true);
+                if(original!==JSON.stringify(rcTemplates[key]||null)){
+                  if(confirm('Settings changed elsewhere. Reload this dealer and discard your draft?'))editor(key);
+                  return;
+                }
+                const text=el('#rqTemplate').value.trim(),contact=el('#rqContact').value.trim();
+                if(!reset&&(!text.includes('{documents}')||!text.includes('{vehicle}')||text.length>1200))return templateStatus('Keep {documents} and {vehicle} in the message.',true);
+                if(!reset&&contact&&(!/^\+?[0-9 ()-]+$/.test(contact)||!/^\d{7,15}$/.test(contact.replace(/\D/g,''))))return templateStatus('Check the dealer contact number.',true);
+                if(reset&&!confirm('Restore default message and clear the contact number for '+name+'?'))return;
+                busy=true;templateStatus('Saving…');el('#rqSettings').inert=true;
+                try{
+                  await set(ref(db,'users/'+rcSettingsPath+'/'+key),reset?null:{text,contact,dealer:name});
+                  if(can()){editor(key);templateStatus((reset?'Default restored for ':'Saved for ')+name);}
+                }catch(err){
+                  templateStatus(/permission/i.test(err.message)?'Save blocked by Firebase permissions. Your draft is retained.':'Not saved: '+err.message,true);
+                }finally{el('#rqSettings').inert=false;}
+                return;
+              }
+              const row=rows[Number(b.parentElement.dataset.index)];
+              if(!row)return;
+              if(a==='send'){
+                if(opened)return note('Confirm or cancel the previous reminder first.');
+                verify(row);
+                const v=row.v,phone=rcPhone(v.mobile),docs=row.docs.map(x=>x.t);
+                const msg=rcDealerMessage(v,row.number,docs);
+                if(!confirm('WhatsApp · +91 '+phone+'\n\n'+msg))return;
+                window.open('https://wa.me/91'+phone+'?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer');
+                opened={...row,token:Date.now().toString(36)+'_'+Math.random().toString(36).slice(2)};
+                note('After sending in WhatsApp, click Confirm sent. Otherwise click Cancel.');
+                d.querySelectorAll('select,#rqSearch,[data-act=prev],[data-act=next],[data-act=refresh],[data-act=all]').forEach(n=>n.disabled=true);
+                render();return;
+              }
+              if(a==='sent'&&opened?.id===row.id){
+                if(!brConnected)throw Error('Reconnect before confirming.');
+                const item=verify(opened),log={by:owner.name,at:Date.now(),docs:opened.docs.map(x=>x.t)},patch={};
+                for(const [root,list] of [['invoices',item.v.inv],['registrations',item.v.reg]])for(const r of list)patch[root+'/'+r.__fbKey+'/rcReminderLog/'+opened.token]=log;
+                busy=true;await update(ref(db),patch);
+                if(!can())return d.close();
+                data.find(x=>x.id===item.id).log.unshift(log);
+                opened=null;note('Reminder recorded as sent.');filter();
+              }
+            }catch(err){note(err.message);}
+            finally{
+              busy=false;
+              d.querySelectorAll('select,#rqSearch,[data-act=refresh],[data-act=all]').forEach(n=>n.disabled=!!opened);
+              if(editable)el('#rqTarget').disabled=!admin||!!opened;
+              el('[data-act=prev]').disabled=!!opened||!page;el('[data-act=next]').disabled=!!opened||page*50+50>=rows.length;
+            }
+          };
+          d.showModal();load();
+
         }
 
         function rcrMonth(previous=false){const [y,m]=cpToday().split('-').map(Number);document.getElementById('rcrStart').value=dashDateKey(new Date(y,m-(previous?2:1),1));document.getElementById('rcrEnd').value=previous?dashDateKey(new Date(y,m-1,0)):cpToday();}
         const rcrOldShow=window.showAppSection;window.showAppSection=function(id){rcrOldShow(id);if(id==='rcHsrpReportSection'){rcrMonth();rcrRender();}};
         document.getElementById('rcHsrpReportSection').addEventListener('change',rcrRender);
-        document.getElementById('rcHsrpReportSection').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rcr==='receive')return brOpen();if(b.dataset.rcrDetail!==undefined){const g=RCR.groups[Number(b.dataset.rcrDetail)];if(g){const t=rcrDetails(g);window.openDrillDownModal(g.type.toUpperCase()+' · '+g.label,g.rows.length+' vehicles · saved receiving / handover details',t.headers,t.rows);}return;}if(b.dataset.rcr==='export'){exportCSV([RCR.headers,...RCR.data],'rc_hsrp_summary_'+cpToday()+'.csv');return;}if(b.dataset.rcr==='mtd'||b.dataset.rcr==='last')rcrMonth(b.dataset.rcr==='last');rcrRender();});
+        document.getElementById('rcHsrpReportSection').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rcr==='receive')return brOpen();
+            if(b.dataset.rcr==='handoff')return brOpen(true);
+            if(['age','wa'].includes(b.dataset.rcr))return rcQueue(b.dataset.rcr==='wa');if(b.dataset.rcrDetail!==undefined){const g=RCR.groups[Number(b.dataset.rcrDetail)];if(g){const t=rcrDetails(g);window.openDrillDownModal(g.type.toUpperCase()+' · '+g.label,g.rows.length+' vehicles · saved receiving / handover details',t.headers,t.rows);}return;}if(b.dataset.rcr==='export'){exportCSV([RCR.headers,...RCR.data],'rc_hsrp_summary_'+cpToday()+'.csv');return;}if(b.dataset.rcr==='mtd'||b.dataset.rcr==='last')rcrMonth(b.dataset.rcr==='last');rcrRender();});
 
         const dashSettingsLogout=window.handleLogout;window.handleLogout=()=>{DASHSET.unsubscribe?.();DASHSET.unsubscribe=null;DASHSET.user=null;DASHSET.ready=false;DASHSET.value=null;document.getElementById('dashCustomizeDialog')?.close();dashSettingsLogout();};
         const dashNav=document.createElement('button');dashNav.id='navBtn_dashboardSection';dashNav.className='w-full flex items-center p-3 rounded-lg hover:bg-indigo-50 text-slate-600 transition-colors';dashNav.innerHTML='<span class="sidebar-icon" aria-hidden="true">▦</span><span class="ml-3 font-medium text-sm sidebar-text whitespace-nowrap">Dashboard</span>';dashNav.onclick=()=>window.showAppSection('dashboardSection');document.getElementById('navBtn_searchSection').parentElement.prepend(dashNav);
@@ -10063,7 +10437,7 @@
             if(!['registrations','invoices','cancelled_invoices'].includes(root))return false;
             if(aclPage==='manageDataSection')return aclRecord(root,op==='remove'||val===null?'extra':'edit')||aclCan('manageDataSection','cancelled')&&aclCan('manageDataSection','edit')&&aclRestoring;
             if(aclPage==='invoiceMappingSection')return root==='invoices'&&aclCan(aclPage,val===null?'extra':'edit');
-            if(aclPage==='rcHsrpReportSection')return brAllowed()&&op==='update'&&/^(invoices|registrations)\/[^/]+\/((rc|hsrp)_received(_date|_by)?|(RC|HSRP) (Status|Received Date|Received By))$/.test(key)&&val!=null;
+            if(aclPage==='rcHsrpReportSection')return brAllowed()&&op==='update'&&/^(invoices|registrations)\/[^/]+\/((rc|hsrp)_received(_date|_by)?|(rc|hsrp)_handed_(over|date|by|to|mobile)|(RC|HSRP) (Status|Received Date|Received By|Handover Date|Handover By|Receiver Name|Receiver Mobile)|rcReminderLog\/[a-z0-9_-]+)$/.test(key)&&val!=null;
             if(aclPage==='searchSection')return aclCan(aclPage,'edit');
             if(['extractorSection','extractorSectionUser','extractorCusSection'].includes(aclPage))return aclCan(aclPage)&&(root==='invoices'||(aclPage==='extractorSectionUser'?root==='registrations':aclPage==='extractorSection'&&root==='cancelled_invoices'));
             return aclRecord(root,'edit')&&op==='update'&&val!==null;
