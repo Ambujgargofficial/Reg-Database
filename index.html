@@ -304,7 +304,8 @@
 .acl-box label{display:flex;align-items:center;gap:7px;cursor:pointer;padding:6px 9px}.acl-box fieldset>label{font-weight:650;background:#f5f7fc}.acl-box fieldset div{display:flex;flex-wrap:wrap}.acl-box input{accent-color:#4f46e5;width:15px;height:15px}.acl-box label:has([data-kind=action]){color:#9a4e09}
 </style><style>
 #brDialog{margin:auto;width:min(1110px,96vw);max-height:92dvh;border:0;border-radius:16px;padding:0;color:#192b47;background:white;box-shadow:0 24px 70px #0f172a40;font-size:14px}
-#loginScreen{overflow-y:auto;padding:28px 0 46px}
+#loginScreen{overflow-y:auto;flex-direction:column;justify-content:flex-start;padding:28px 0 max(30px,env(safe-area-inset-bottom));gap:14px}
+#loginScreen>div:last-child{flex:none;line-height:16px}
 #loginScreen>div:first-child{flex-shrink:0;margin-block:auto}
 #loginMath{display:grid;grid-template-columns:1fr 1.1fr;gap:10px;font-size:14px;font-weight:600}
 #loginMath .math-box{display:flex;align-items:stretch;height:48px;border:1px solid #dce2eb;border-radius:10px;overflow:hidden;background:#f8fafc;margin-top:5px}
@@ -314,7 +315,7 @@
 #mathRefresh{background:#ffc107;color:#172033;cursor:pointer}
 #mathRefresh:hover{background:#ffb300}
 #mathAnswer{min-width:0;width:100%;background:white;border-left:1px solid #dce2eb;padding:0 8px;font-size:15px;font-weight:400;outline:none}
-@media(max-height:760px){#loginScreen>div:last-child{display:none}#loginScreen{padding:12px 0}#loginScreen>div:first-child{padding:20px}#loginScreen>div:first-child>div:first-child{margin-bottom:14px}}
+@media(max-height:760px){#loginScreen{padding:12px 0 max(20px,env(safe-area-inset-bottom));gap:12px}#loginScreen>div:first-child{padding:20px}#loginScreen>div:first-child>div:first-child{margin-bottom:14px}}
 @media(max-width:420px){#loginScreen>div:first-child{padding:16px}#loginMath .math-icon{width:30px}#mathAnswer{font-size:16px}}
 @media(max-width:355px){#loginMath{grid-template-columns:1fr}}
 #brDialog .rc-wa,#rcHsrpReportSection .rc-wa{background:#047857;color:white;border-color:#047857}
@@ -820,7 +821,7 @@
                 <button id="loginBtn" type="submit" class="w-full bg-slate-900 text-white p-3 rounded-xl font-bold transition-all disabled:opacity-50">Loading SDK...</button>
             </form>
         </div>
-        <div class="absolute bottom-4 w-full text-center text-xs font-semibold text-slate-400 tracking-wider">DEVELOPED BY AMBUJ GARG</div>
+        <div class="w-full text-center text-xs font-semibold text-slate-400 tracking-wider">DEVELOPED BY AMBUJ GARG</div>
     </div>
 
     <aside id="sidebar" class="bg-white border-r border-slate-200 flex flex-col transition-all duration-300 sidebar-expanded z-40 relative">
