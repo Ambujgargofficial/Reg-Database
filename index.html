@@ -240,6 +240,24 @@
 #reportDashboardView .dash-actions button.dash-period-active::before{content:"✓";margin-right:4px;font-weight:900;}
 #reportDashboardView .dash-actions button:focus-visible{outline:2px solid #fbbf24;outline-offset:3px;}
 
+#salesWaterfall{border:1px solid #dbe3f2;border-radius:10px;font-size:13px;color:#172540;min-width:0;max-width:100%}
+#salesWaterfall[hidden]{display:none}
+#salesWaterfall h3{padding:10px 13px;background:#f6f8ff;border-radius:9px;color:#4338ca;font-weight:650}
+#salesWaterfall .wf-body{padding:12px}
+#wfOutput{font-variant-numeric:tabular-nums;margin-top:10px}
+.wf-stats{display:flex;flex-wrap:wrap;gap:8px 22px;padding:10px 12px;border-radius:7px;background:#f8fafc;color:#536580}
+.wf-stats b{margin-left:4px;color:#172540}
+.wf-scroll{overflow-x:auto;margin:8px 0 12px}
+.wf-chart{display:flex;padding-top:28px;justify-content:center;width:100%;min-width:max-content}
+.wf-step{flex:1 0 105px;max-width:185px;min-width:105px;text-align:center}
+.wf-plot{height:154px;position:relative;border-bottom:1px solid #cbd5e1;background:repeating-linear-gradient(to top,transparent 0 37px,#f1f5f9 37px 38px)}
+.wf-plot i{position:absolute;left:78%;width:44%;border-top:1px dashed #94a3b8;z-index:1}
+.wf-plot span{position:absolute;left:22%;width:56%;border-radius:3px;min-height:2px}
+.wf-plot b{position:absolute;left:0;width:100%;padding-bottom:4px}
+.wf-label{font-size:11px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;padding:8px 4px 2px}
+#wfOutput table{width:100%}
+#wfOutput :is(th,td):not(:first-child){text-align:right;white-space:nowrap}
+#wfOutput tfoot{font-weight:700;background:#eef2ff}
         #reportCompareTimelineView{gap:8px}
         .tl-overview{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px 12px;border:1px solid #dce3f1;border-radius:8px;background:#f8faff;font-size:12px;color:#334155}
         .tl-overview span:first-child{font-weight:700;color:#4338ca}
@@ -304,6 +322,48 @@
 .acl-box label{display:flex;align-items:center;gap:7px;cursor:pointer;padding:6px 9px}.acl-box fieldset>label{font-weight:650;background:#f5f7fc}.acl-box fieldset div{display:flex;flex-wrap:wrap}.acl-box input{accent-color:#4f46e5;width:15px;height:15px}.acl-box label:has([data-kind=action]){color:#9a4e09}
 </style><style>
 #brDialog{margin:auto;width:min(1110px,96vw);max-height:92dvh;border:0;border-radius:16px;padding:0;color:#192b47;background:white;box-shadow:0 24px 70px #0f172a40;font-size:14px}
+#reportDashboardView .bi-panel{border:1px solid #dce4f4;background:linear-gradient(100deg,#f6f8ff,#f2fbf9);border-radius:10px;padding:9px 12px;margin-bottom:9px}
+.bi-panel h3{font-size:14px;font-weight:750;color:#1e3158}
+.bi-panel .bi-more{font-size:12px;font-weight:650;color:#4338ca}
+.bi-panel .cp-btn{font-size:12px;padding:6px 11px}
+.bi-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 3px}
+.bi-notes>div{border-left:3px solid currentColor;color:#4338ca;font-size:13px;padding-left:10px;overflow-wrap:anywhere}
+.bi-notes .bi-down{color:#be123c}.bi-notes .bi-up{color:#047857}.bi-notes .bi-warn{color:#a24b05}
+.bi-notes p{color:#435776;font-size:12px;line-height:1.45;margin-top:2px}
+.bi-panel:not(.bi-all) .bi-notes>div:nth-child(n+4){display:none}
+#biDialog{margin:auto;width:min(740px,96vw);max-height:94vh;border-radius:16px;padding:0;background:white;color:#17264a;overflow:auto}
+#biDialog::backdrop{background:#0f172a99}
+#biDialog canvas{width:100%;height:auto}
+#raceSection{padding:clamp(12px,2vw,22px);min-width:0;max-width:880px;box-sizing:border-box;color:#162442}
+#raceSection .race-periods{display:flex;gap:5px}
+#raceSection .race-periods button{padding:7px 12px;min-width:60px;background:white;color:#334155}
+#raceSection .race-periods button[aria-pressed="true"]{background:#2563eb;color:white;border-color:#2563eb}
+#raceLive{font-size:12px;font-weight:650}
+.race-summary{display:grid;grid-template-columns:repeat(3,1fr) minmax(260px,1.45fr);gap:10px}
+.race-summary>div{display:flex;flex-direction:column;justify-content:center}
+@media(max-width:1040px){.race-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.race-summary>div{background:#f5f7ff;border:1px solid #dfe5fa;border-radius:12px;padding:10px 12px;color:#526582;font-size:12px}
+.race-summary b{display:block;color:#4338ca;font-size:23px;line-height:1.4}
+.race-summary>div:nth-child(4){background:#edfcf7;border-color:#c1efdf}
+.race-summary>div:nth-child(4) b{color:#047857}
+#raceResults table{font-size:13px;font-variant-numeric:tabular-nums}
+#raceResults :is(th,td){padding:10px 12px;text-align:right}
+#raceResults :is(th,td):first-child{text-align:center;width:70px}
+#raceResults :is(th,td):nth-child(2){text-align:left;width:1%;white-space:nowrap;padding-right:20px}
+#raceResults :is(th,td):nth-child(n+3):nth-child(-n+5){width:100px;white-space:nowrap;box-sizing:border-box}
+#raceResults tbody tr:hover{background:#f8fafc}
+.race-rank{display:inline-block;padding:5px 10px;background:#f1f5f9;border-radius:10px}
+.race-rank[data-place="1"]{background:#ffedab;color:#854d0e}
+.race-rank[data-place="2"]{background:#dce6f0;color:#334155}
+.race-rank[data-place="3"]{background:#ffdfc1;color:#92400e}
+.race-track{margin:5px 0 0 auto;min-width:90px;max-width:180px;height:6px;border-radius:6px;overflow:hidden;background:#edf0f7}
+.race-track>div{height:100%;border-radius:6px}
+#biDialog .bi-tools{position:sticky;top:0;background:white;display:flex;flex-wrap:wrap;align-items:end;gap:9px;padding:12px 16px;border-bottom:1px solid #dae2f0}
+#biDialog strong{flex:1 0 70%;align-self:center;font-size:17px}
+#biDialog label{display:grid;gap:4px;flex:1;min-width:140px;font-size:12px;font-weight:600}
+#biDialog label:first-of-type{flex:2;min-width:min(260px,100%)}
+#biDialog select,#biDialog input{min-width:0;width:100%}
+@media(max-width:760px){.bi-notes{grid-template-columns:1fr}#biDialog .bi-tools{position:static}}
 #loginScreen{overflow-y:auto;flex-direction:column;justify-content:flex-start;padding:28px 0 max(30px,env(safe-area-inset-bottom));gap:14px}
 #loginScreen>div:last-child{flex:none;line-height:16px}
 #loginScreen>div:first-child{flex-shrink:0;margin-block:auto}
@@ -1543,7 +1603,16 @@
                             <select id="compTlSortOrder" onchange="window.renderTimelineReport()" class="px-3 py-1.5 border border-slate-300 rounded-md bg-white">
                                 <option value="desc" selected>High → Low / Z–A</option><option value="asc">Low → High / A–Z</option>
                             </select>
+                            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:#334155;font-weight:500"><input id="wfShow" type="checkbox" autocomplete="off" aria-controls="salesWaterfall" style="width:15px;height:15px;accent-color:#4338ca">Show Contribution Waterfall</label>
                         </div>
+                        <section id="salesWaterfall" hidden>
+                            <h3>Sales Contribution Waterfall</h3>
+                            <div class="wf-body">
+                                <label for="wfGroup">Contribution by</label>
+                                <select id="wfGroup" class="im-select" style="margin-left:6px"><option value="dealer">Dealer</option><option value="model">Model</option></select>
+                                <div id="wfOutput"></div>
+                            </div>
+                        </section>
                         <div class="overflow-x-auto border border-slate-200 rounded-lg shadow-sm bg-white custom-scrollbar max-h-[600px] overflow-y-auto relative">
                             <table class="w-full text-left border-collapse text-sm">
                                 <thead class="bg-slate-100 text-slate-700 sticky top-0 shadow-sm z-10">
@@ -1753,7 +1822,7 @@
         // State variables
         let usersDB = [];
         const rcSettingsPath='admin_settings/rc_reminder_templates';
-        let rcTemplates={};
+        let rcTemplates={},biTargets={};
         let masterInvoices = [];
         // Keep unchanged invoice objects stable; process only changed Firebase children.
         const invoiceRecords = new Map();
@@ -1803,6 +1872,7 @@
                     if(invoices||mapping)bkRefreshFilters();
                     window.bkReportChange();
                 }
+                if((invoices||mapping||stock||reasons.has('race'))&&fastVisible('raceSection'))raceRender();
                 if((invoices||mapping)&&fastVisible('daywiseTargetsSection')&&DT.project){try{dtRender();}catch(err){dtStatus(err.message);}}
                 if((invoices||registrations)&&fastVisible('searchSection'))window.updateSearchDbInfo?.();
                 if((invoices||registrations)&&fastVisible('manageDataSection'))window.renderManageData();
@@ -2121,6 +2191,7 @@
 
             onValue(ref(db, '.info/connected'), (snap) => {
                 brConnected=snap.val()===true;
+                if(currentUser&&fastVisible('raceSection'))fastRefresh('race');
                 if (snap.val() === true) {
                     if(!currentUser&&!loginUsersReady) {
                         loginBtn.textContent = "Fetching Database...";
@@ -2142,6 +2213,8 @@
                 loginBtn.disabled=false;loginBtn.textContent='Sign In';
                 clearTimeout(connectionTimeout);
                 rcTemplates=snapshot.child(rcSettingsPath).val()||{};
+                biTargets=snapshot.child('admin_settings/daywise_targets').val()||{};
+                if(currentUser&&fastVisible('raceSection'))fastRefresh('race');
                 const nextUsers=[];
                 snapshot.forEach(child=>{
                     if(child.key==='admin_settings')return;
@@ -2313,7 +2386,7 @@
         };
 
         window.showAppSection = function(sectionId) {
-            ['daywiseTargetsSection','loginLogsSection','helpSection','manageModelsSection','rcHsrpReportSection','bkMappingSection','stockSection','areaMarketingSection','invoiceMappingSection', 'customProjectSection', 'searchSection', 'extractorSection', 'extractorSectionUser', 'extractorCusSection', 'usersSection', 'reportsSection', 'manageDataSection', 'modelGroupsSection', 'hypoMappingSection', 'manageTimelinesSection'].forEach(id => {
+            ['raceSection','daywiseTargetsSection','loginLogsSection','helpSection','manageModelsSection','rcHsrpReportSection','bkMappingSection','stockSection','areaMarketingSection','invoiceMappingSection', 'customProjectSection', 'searchSection', 'extractorSection', 'extractorSectionUser', 'extractorCusSection', 'usersSection', 'reportsSection', 'manageDataSection', 'modelGroupsSection', 'hypoMappingSection', 'manageTimelinesSection'].forEach(id => {
                 const el = document.getElementById(id);
                 if(el) { el.classList.add('hidden'); el.classList.remove('flex'); }
                 
@@ -2518,6 +2591,7 @@
         };
 
         window.handleLogout = function() {
+            document.getElementById('biDialog')?.remove();
             if(isDealerViewer()){
                 masterInvoices=Array.from(invoiceRecords.values());masterRegistrations=Array.from(registrationRecords.values());
                 viewerFrames.clear();viewerKeys.clear();
@@ -3965,9 +4039,69 @@
                 return direction*(x-y)||nameCompare(a,b);
             });
         }
+        // Use the same filtered invoices and period boundaries as Timeline Compare.
+        const wfPanel=document.getElementById('salesWaterfall');
+        const wfOutput=document.getElementById('wfOutput');
+        const wfGroup=document.getElementById('wfGroup');
+        const wfShow=document.getElementById('wfShow');
+        wfShow.addEventListener('change',()=>{
+            wfPanel.hidden=!wfShow.checked;
+            if(wfShow.checked)window.renderTimelineReport();
+            else wfOutput.replaceChildren();
+        });
+        wfGroup.addEventListener('change',()=>window.renderTimelineReport());
+        function wfRender(groups,root){
+            if(!root.r1&&!root.r2){wfOutput.textContent='No sales in the selected periods.';return;}
+            const num=n=>n.toLocaleString('en-IN');
+            const signed=n=>(n>0?'+':'')+num(n);
+            const tone=n=>n>0?'#047857':n<0?'#be123c':'#64748b';
+            const rows=Array.from(groups.values(),r=>({...r,delta:r.r2-r.r1}))
+                .sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)||a.name.localeCompare(b.name));
+            const gain=rows.reduce((v,r)=>v+Math.max(0,r.delta),0);
+            const net=root.r2-root.r1,loss=net-gain;
+            const impact=n=>root.r1?((n>0?'+':'')+(100*n/root.r1).toFixed(2)+' pp'):'—';
+            const shown=rows.filter(r=>r.delta!==0).sort((a,b)=>b.delta-a.delta);
+            const bars=[{name:'R1 sales',from:0,to:root.r1,total:true}];
+            let running=root.r1;
+            for(const r of shown){
+                bars.push({name:r.name,from:running,to:running+r.delta});
+                running+=r.delta;
+            }
+            bars.push({name:'R2 sales',from:0,to:root.r2,total:true});
+            const peak=root.r1+gain;
+            const chart=bars.map(({name,from,to,total},i)=>{
+                const n=to-from,lo=Math.min(from,to),hi=Math.max(from,to);
+                const label=total?num(to):signed(n),color=total?'#4338ca':tone(n);
+                return `<div class="wf-step" title="${cpEsc(name)}: ${label}">
+                  <div class="wf-plot">
+                    ${i<bars.length-1?`<i style="bottom:${100*to/peak}%"></i>`:''}
+                    <span style="bottom:${100*lo/peak}%;height:${100*Math.abs(n)/peak}%;background:${color}"></span>
+                    <b style="bottom:${100*hi/peak}%;color:${color}">${label}</b>
+                  </div><div class="wf-label">${cpEsc(name)}</div></div>`;
+            }).join('');
+            wfOutput.innerHTML=`
+              <div class="wf-stats">
+                <span>R1 sales <b>${num(root.r1)}</b></span>
+                <span>Gains <b style="color:#047857">${signed(gain)}</b></span>
+                <span>Losses <b style="color:#be123c">${signed(loss)}</b></span>
+                <span>Net change <b style="color:${tone(net)}">${signed(net)}</b></span>
+                <span>R2 sales <b>${num(root.r2)}</b></span>
+                <span>Growth <b>${root.r1?((net>0?'+':'')+(100*net/root.r1).toFixed(1)+'%'):'—'}</b></span>
+              </div>
+              <div class="wf-scroll"><div class="wf-chart" role="img" aria-label="Sales from R1 to R2. Exact contributions listed below.">${chart}</div></div>
+              <div class="im-scroll" style="max-height:270px"><table class="im-table">
+                <thead><tr><th>${wfGroup.value==='dealer'?'Dealer':'Model'}</th><th>R1</th><th>R2</th><th>Change</th><th>Growth impact</th></tr></thead>
+                <tbody>${rows.map(r=>`<tr><td>${cpEsc(r.name)}</td><td>${num(r.r1)}</td><td>${num(r.r2)}</td><td style="color:${tone(r.delta)}"><b>${signed(r.delta)}</b></td><td>${impact(r.delta)}</td></tr>`).join('')}</tbody>
+                <tfoot><tr><td>Total</td><td>${num(root.r1)}</td><td>${num(root.r2)}</td><td>${signed(net)}</td><td>${impact(net)}</td></tr></tfoot>
+              </table></div>
+              <p class="cp-muted" style="margin-top:6px">${root.r1?'Growth impact = change in units ÷ total R1 sales, in percentage points (pp).':'Growth is unavailable because R1 sales are zero.'}</p>`;
+        }
+
         window.renderTimelineReport = function() {
             let fastRowsHTML = "";
             tlUpdateSummary();
+            wfOutput.textContent=wfShow.checked?'Select a valid timeline and report settings above.':'';
+            const wfGroups=wfShow.checked?new Map():null;
             window.__lastTimelineRoot=null;window.__lastTimelineHierarchy=null;
             if (!currentUser) return;
             const tlId = document.getElementById('compTlSelect')?.value || '';
@@ -4060,6 +4194,13 @@
                 let isR1 = inR1 ? 1 : 0;
                 let isR2 = inR2 ? 1 : 0;
                 
+                if(wfGroups){
+                    const name=String(wfGroup.value==='model'?model:(inv[sanitizeKey('Requesting Dealer')]||'Unknown Dealer'));
+                    if(!wfGroups.has(name))wfGroups.set(name,{name,r1:0,r2:0});
+                    const row=wfGroups.get(name);
+                    row.r1+=isR1;
+                    row.r2+=isR2;
+                }
                 root.r1 += isR1; root.r2 += isR2;
                 
                 let curr = root;
@@ -4074,6 +4215,7 @@
                 });
             });
 
+            if(wfGroups)wfRender(wfGroups,root);
             window.__lastTimelineRoot = root;
             window.__lastTimelineHierarchy = hierarchy;
             window.__lastTimelineD1S = d1s;
@@ -8919,7 +9061,7 @@
         const bkOldFilter=window.handleReportFilterChange;window.handleReportFilterChange=function(){bkOldFilter();if(BK.locationReport)bkLocationReport();bkApplyShortNames();};
         const bkOldShow=window.showAppSection;window.showAppSection=function(id){if(['bkMappingSection','stockSection'].includes(id)&&!imAdmin())return;bkOldShow(id);if(id==='bkMappingSection')bkRender();if(id==='stockSection')bkStockRender();if(id==='reportsSection')bkRefreshFilters();if(id==='customProjectSection')bkApplyShortNames();};
         const bkOldLogin=window.imLogin;window.imLogin=()=>{bkOldLogin();[bkNav,stockNav].forEach(el=>{el.classList.toggle('hidden',!imAdmin());el.classList.toggle('flex',imAdmin());});bkRefreshFilters();};
-        const bkOldLogout=window.handleLogout;window.handleLogout=()=>{BK.preview=null;BK.reportRows=[];BK.locationReport=false;document.getElementById('bkDialog').close();document.getElementById('bkRoot').innerHTML='';document.getElementById('stockRoot').innerHTML='';document.getElementById('bkLocationView').innerHTML='';bkOldLogout();};
+        const bkOldLogout=window.handleLogout;window.handleLogout=()=>{wfShow.checked=false;wfPanel.hidden=true;wfOutput.replaceChildren();wfGroup.value='dealer';BK.preview=null;BK.reportRows=[];BK.locationReport=false;document.getElementById('bkDialog').close();document.getElementById('bkRoot').innerHTML='';document.getElementById('stockRoot').innerHTML='';document.getElementById('bkLocationView').innerHTML='';bkOldLogout();};
         for(const name of ['renderReports','renderFinRatioReport','renderCompareReport','renderTimelineReport','renderProjectionReport']){const original=window[name];window[name]=function(...args){const result=original.apply(this,args);bkApplyShortNames();return result;};}
         // Collapsible configuration preserves values while giving the report most of the viewport.
         for(const id of ['reportCompareView','reportCompareTimelineView','reportProjectionView']){const view=document.getElementById(id),controls=view?.firstElementChild;if(!controls)continue;const details=document.createElement('details');details.className='bk-settings';details.open=true;const summary=document.createElement('summary');summary.textContent='Report settings · click to collapse / expand';controls.before(details);details.append(summary,controls);controls.addEventListener('click',e=>{if(e.target.closest('button')?.textContent.includes('Generate'))details.open=false;});}
@@ -9177,6 +9319,187 @@
         document.addEventListener('click',e=>{if(!e.target.closest('[data-project-settings]'))return;const p=cpProject();if(!p)return;cpProjectDialog(p.id);if(!cpEditable()){const form=document.getElementById('cpForm');form.querySelectorAll('input,select,textarea').forEach(el=>el.disabled=true);form.querySelector('[type="submit"]').hidden=true;}});
 
         // Dashboard uses the same accessible invoices and mapping filters as reports.
+        // Insights use the dashboard's accessible, filtered invoices.
+        function biGroups(rows,key){
+          const counts=new Map();
+          for(const r of rows){const k=key(r)||'Unmapped';counts.set(k,(counts.get(k)||0)+1);}
+          return [...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+        }
+        const biNum=n=>n.toLocaleString('en-IN'),biPct=(n,d)=>d?(100*n/d).toFixed(1)+'%':'—';
+        function biGrowth(now,old){
+          if(!old)return 'No baseline';
+          const g=(now-old)*100/old;
+          return (g>0?'+':'')+g.toFixed(1)+'%';
+        }
+        function biStats(rows,prior,index,start,end){
+          const n=rows.length,p=prior.length,models=biGroups(rows,cpModel),prev=new Map(biGroups(prior,cpModel));
+          const finance=rows.filter(r=>!dashIsCash(r)),prevFin=prior.filter(r=>!dashIsCash(r)).length;
+          const lenders=biGroups(finance,r=>dpDimensionValue(r,'hypo'));
+          const pending=rows.filter(r=>!dashReg(r,index)),oldest=pending.map(dashInvoiceDate).filter(Boolean).sort()[0];
+          const notes=[],add=(kind,title,body)=>notes.push({kind,title,body});
+          if(p)add(n>=p?'up':'down','Retail · '+biGrowth(n,p),biNum(n)+' invoices vs '+biNum(p)+' for the same dates last year.');
+          else add('neutral','Retail · '+biNum(n),start&&end?'No invoices found for the same dates last year.':'Select both dates for a year-on-year comparison.');
+          if(pending.length)add('warn','Registration · '+biNum(pending.length)+' pending',oldest?'Follow up on the oldest pending invoice from '+cpDisplayDate(oldest)+'.':'Check pending registrations in Vehicle Search.');
+          else if(n)add('up','Registrations complete','All '+biNum(n)+' invoices have a registration number.');
+          if(n&&p){
+            const changes=new Map(models);
+            for(const [k,v] of prev)changes.set(k,(changes.get(k)||0)-v);
+            const delta=[...changes].filter(([k])=>k!=='Unmapped').sort((a,b)=>a[1]-b[1]);
+            const loss=delta[0],gain=delta.at(-1);
+            if(loss?.[1]<0)add('down','Largest drop · '+loss[0],(prev.get(loss[0])+loss[1])+' vs '+prev.get(loss[0])+' last year. Check availability and open enquiries.');
+            if(gain?.[1]>0)add('up','Largest gain · '+gain[0],gain[1]+' more units than last year ('+(prev.get(gain[0])||0)+' → '+((prev.get(gain[0])||0)+gain[1])+').');
+            const diff=100*(finance.length/n-prevFin/p);
+            add('neutral','Finance mix · '+biPct(finance.length,n),(diff>0?'+':'')+diff.toFixed(1)+' percentage points vs last year ('+biPct(prevFin,p)+').');
+          }
+          if(n){
+            const [model,count]=models[0];
+            add('neutral','Top model · '+model,biNum(count)+' units · '+biPct(count,n)+' of retail.');
+            if(lenders.length)add('neutral','Top financier · '+lenders[0][0],lenders[0][1]+' of '+finance.length+' financed vehicles.');
+          }
+          return {n,p,models,lenders,fin:finance.length,registered:n-pending.length,notes};
+        }
+        function biPeriod(base,start,end){
+          const now=[],prior=[],a=start&&dashPreviousYearDate(start),b=end&&dashPreviousYearDate(end);
+          for(const r of base){
+            const date=dashInvoiceDate(r);if(!date)continue;
+            if(date>=start&&date<=end)now.push(r);
+            if(a&&b&&date>=a&&date<=b)prior.push(r);
+          }
+          return {now,prior};
+        }
+        function biAttach(root,base,rows,index,dealer,start,end){
+          if(!aclCan('dashboardSection'))return;
+          const match=r=>dealer==='All'||invoiceRequestingDealer(r)===dealer;
+          const prior=start&&end?biPeriod(base,start,end).prior.filter(match):[];
+          const {notes}=biStats(rows,prior,index,start,end);
+          const box=document.createElement('section');box.className='bi-panel';
+          box.innerHTML=`<div class="cp-row cp-spread"><h3>Automatic Business Insights</h3><div class="cp-row">${notes.length>3?'<button class="bi-more" aria-expanded="false">View all ('+notes.length+')</button>':''}<button class="cp-btn cp-primary" data-bi-card>Dealer Report Card</button></div></div>
+            <div class="bi-notes">${notes.map(x=>`<div class="bi-${x.kind}"><b>${cpEsc(x.title)}</b><p>${cpEsc(x.body)}</p></div>`).join('')}</div>`;
+          const more=box.querySelector('.bi-more');
+          if(more)more.onclick=()=>{const open=box.classList.toggle('bi-all');more.setAttribute('aria-expanded',String(open));more.textContent=open?'Show less':'View all ('+notes.length+')';};
+          box.querySelector('[data-bi-card]').onclick=()=>biCard(dealer,end);
+          root.querySelector('.dash-kpis').after(box);
+        }
+        function biCard(selected,end){
+          if(!currentUser||!aclCan('dashboardSection')||document.getElementById('biDialog'))return;
+          if(!IM.invoicesReady||!VAHAN.ready)return showToast('Waiting for invoices and registrations. Please retry shortly.');
+          const owner=currentUser,base=bkReportInvoices().filter(imMatchReport),index=dashRegistrationIndex();
+          const names=[...new Set([...base.map(invoiceRequestingDealer),...cpDealers()].filter(Boolean))].sort();
+          const allowAll=owner.role==='Admin',whole='All Combined · Whole Masha';
+          if(!names.length&&!allowAll)return showToast('No accessible dealers for these filters.');
+          const field=id=>document.getElementById(id),read=id=>field(id)?.value||'all';
+          const ids=['bkReportFilter','bkReportType','bkReportCategory',...imFields.map((_,i)=>'imReport'+i)];
+          const filters=ids.filter(id=>read(id)!=='all').map(id=>field(id).selectedOptions[0].textContent);
+          const today=cpToday(),yesterday=dtYesterday(today),cut=end&&end<today?end:allowAll&&selected==='All'?yesterday:today;
+          const d=document.createElement('dialog');d.id='biDialog';d.setAttribute('aria-label','Dealer Report Card');
+          d.innerHTML=`<div class="bi-tools"><strong>Dealer Report Card</strong><button class="cp-btn" data-close>Close</button>
+            <label>Dealer<select class="im-select">${allowAll?'<option value="">'+whole+'</option>':''}${names.map(n=>'<option>'+cpEsc(n)+'</option>').join('')}</select></label>
+            <label>Month<input type="month" class="cp-input" value="${cut.slice(0,7)}" max="${today.slice(0,7)}"></label>
+            <label>MTD through<input type="date" class="cp-input" value="${cut}"></label>
+            <button class="cp-btn cp-primary" data-jpg>Download JPEG</button></div><canvas width="1200" height="1400" role="img"></canvas>`;
+          document.body.append(d);
+          const el=q=>d.querySelector(q),canvas=el('canvas'),month=el('input[type=month]'),through=el('input[type=date]'),picker=el('select');
+          if(names.includes(selected))picker.value=selected;
+          month.onchange=()=>{
+            const m=month.value;
+            if(m&&m<=today.slice(0,7))through.value=m===cut.slice(0,7)?cut:m===today.slice(0,7)?(picker.value===''&&yesterday.startsWith(m)?yesterday:today):dtDays(m).at(-1);
+          };
+          const valid=()=>currentUser===owner&&aclCan('dashboardSection')&&d.isConnected;
+          function draw(){
+            if(!valid())return d.close();
+            const m=month.value,dealer=picker.value,combined=allowAll&&dealer==='',name=combined?whole:dealer,last=through.value;
+            through.min=m?m+'-01':'';
+            through.max=m&&m<today.slice(0,7)?dtDays(m).at(-1):today;
+            canvas.hidden=el('[data-jpg]').disabled=!m||m>today.slice(0,7)||(!combined&&!names.includes(name))||!last.startsWith(m+'-')||last>through.max;
+            if(canvas.hidden)return;
+            const start=m+'-01';
+            const {now,prior}=biPeriod(combined?cpInvoices().filter(r=>cpModel(r)):base,start,last),same=r=>combined||invoiceRequestingDealer(r)===dealer;
+            const stats=biStats(now.filter(same),prior.filter(same),index,start,last);
+            const counts=biGroups(now,invoiceRequestingDealer).filter(([k])=>names.includes(k));
+            const rank=stats.n?(1+counts.filter(([,n])=>n>stats.n).length)+' / '+counts.length:'—';
+            let monthly='',target='Not set',achievement='—',stock='Unavailable',stamp='Latest mapped stock';
+            if(!combined&&filters.length)target='Filtered';
+            else if(!aclCan('daywiseTargetsSection','daily'))target='Unavailable';
+            else{
+              const days=dtPlan(biTargets?.[m],m,'__all',dealer).days,dates=dtDays(m);
+              if(dates.some(day=>days[day]!=null)){
+                const plan=dtMetrics(dates,days,{},last),goal=plan.target;
+                monthly=biNum(plan.monthly);
+                target=biNum(goal);achievement=biPct(stats.n,goal);
+                if(goal>0)stats.notes.unshift({kind:stats.n<goal?'warn':'up',title:'MTD Balance · '+biNum(goal-stats.n)+' units',body:'Monthly Target: '+monthly+'   /   MTD Target: '+target+'   /   MTD Actual: '+biNum(stats.n)+'   /   MTD Achievement: '+achievement});
+              }
+            }
+            if(aclCan('stockSection')&&BK.stock?.uploadedAt){
+              const all=bkStockRows().map(bkStockInvoice).filter(same);
+              const scope={bk:read('bkReportFilter'),type:read('bkReportType'),category:read('bkReportCategory')};
+              stock=combined?biNum(all.length):all.length?biNum(all.filter(r=>cpInvoiceMatches(r,scope)&&imMatchReport(r)).length):'No mapping';
+              stamp=bkStockStamp();
+            }
+            canvas.setAttribute('aria-label',name+' · '+m+' · '+stats.n+' invoices · '+stats.registered+' registered');
+            biPaint(canvas,{...stats,name,start,last,rank,combined,monthly,target,achievement,stock,stamp,filters:combined?[]:filters});
+          }
+          d.onchange=draw;d.onclose=()=>d.remove();el('[data-close]').onclick=()=>d.close();
+          el('[data-jpg]').onclick=()=>{
+            draw();if(!valid()||canvas.hidden)return;
+            const link=document.createElement('a');
+            link.download='Dealer_Report_'+(picker.value||'Whole_Masha').replace(/[^a-z0-9]+/gi,'_')+'_'+month.value+'.jpg';
+            link.href=canvas.toDataURL('image/jpeg',0.95);link.click();
+          };
+          draw();d.showModal();
+        }
+        function biPaint(canvas,s){
+          const c=canvas.getContext('2d'),ink='#15274b',muted='#536684',blue='#4338ca',teal='#057869',white='#ffffff';
+          function rect(x,y,w,h,bg,r=18){
+            c.fillStyle=bg;c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);c.fill();
+          }
+          function text(str,x,y,size=24,color=ink,weight=500,width=1080,align='left'){
+            c.fillStyle=color;c.textAlign=align;c.font=weight+' '+size+'px Arial, sans-serif';c.fillText(String(str),x,y,width);
+          }
+          rect(0,0,1200,1400,'#eff3fa',0);
+          const g=c.createLinearGradient(0,0,1200,220);g.addColorStop(0,'#12244b');g.addColorStop(1,'#3730a3');
+          rect(0,0,1200,238,g,0);
+          text('REG DATA     /     DEALER REPORT CARD',48,52,21,'#c7d2fe',700);
+          text(s.name,48,116,48,white,700,1090);
+          text(cpDisplayDate(s.start)+'  –  '+cpDisplayDate(s.last),48,163,27,white);
+          text(s.combined?'All dealers · All models':'Retail rank: '+s.rank+'   ·   Active dealers in view',1152,163,22,'#ccfbf1',700,580,'right');
+          text(s.filters.length?'Filters: '+s.filters.join('  /  '):'All locations and invoice categories',48,204,21,'#c7d2fe');
+          const tiles=[
+            ['MTD Actual',biNum(s.n),s.monthly?'Monthly Target: '+s.monthly:'Total invoices',blue],
+            ['Growth vs last year',biGrowth(s.n,s.p),s.p?biNum(s.p)+' last year':'Same dates',s.n<s.p?'#be123c':teal],
+            ['MTD Target',s.target,s.achievement==='—'?'Daily plan · All models':s.achievement+' achieved',blue],
+            ['Registered',biPct(s.registered,s.n),s.registered+' registered  /  '+(s.n-s.registered)+' pending',teal],
+            ['Finance share',biPct(s.fin,s.n),s.fin+' financed  /  '+(s.n-s.fin)+' cash',blue],
+            ['Current stock',s.stock,s.stamp,ink]];
+          tiles.forEach(([label,value,sub,color],i)=>{
+            const x=42+i%3*378,y=266+Math.floor(i/3)*165;
+            rect(x,y,360,148,white);text(label,x+22,y+36,23,muted,600);
+            text(value,x+22,y+90,44,color,700,312);text(sub,x+22,y+126,20,muted,500,316);
+          });
+          function chart(x,title,entries,color){
+            rect(x,604,548,351,white);text(title,x+24,650,27,ink,700);
+            if(!entries.length)return text('No matching invoices',x+24,719,23,muted);
+            const top=entries.slice(0,5);
+            if(entries.length>5)top.push(['Remaining',entries.slice(5).reduce((a,r)=>a+r[1],0)]);
+            const max=Math.max(...top.map(r=>r[1]));
+            top.forEach(([name,n],i)=>{
+              const y=702+i*43;text(name,x+24,y,21,ink,600,217);
+              rect(x+258,y-14,180,12,'#e9eef8',6);
+              rect(x+258,y-14,Math.max(3,180*n/max),12,color,6);
+              text(biNum(n),x+524,y,22,ink,700,76,'right');
+            });
+          }
+          chart(42,'Model retail',s.models,blue);chart(610,'Financier retail',s.lenders,teal);
+          rect(42,978,1116,348,white);text('Performance & follow-up',68,1026,28,ink,700);
+          const notes=s.notes.slice(0,3);
+          if(s.n&&!notes.some(r=>['warn','down'].includes(r.kind)))notes.splice(2,1,{kind:'neutral',title:'Next step',body:'Review stock and open bookings for '+s.models[0][0]+', the highest-selling model in this period.'});
+          notes.forEach(({kind,title,body},i)=>{
+            const y=1074+i*89,color=({up:teal,down:'#be123c',warn:'#b45309'})[kind]||blue;
+            rect(70,y-19,6,56,color,3);text(title,94,y,24,color,700,1020);text(body,94,y+32,22,ink,500,1020);
+          });
+          text('Growth compares the same dates last year. Stock is from the latest upload.',48,1370,20,muted);
+          text(cpDisplayDate(cpToday()),1152,1370,20,muted,600,220,'right');
+        }
+
         const DASH={rows:[],groups:[],split:'dealer'};
         function dashRegistrationIndex(){const index=new Map();for(const r of masterRegistrations){const key=String(r[sanitizeKey('Chasis No')]||r[sanitizeKey('Chassis No')]||'').replace(/[^a-z0-9]/gi,'').toLowerCase(),no=String(r[sanitizeKey('Registration No')]||'').trim();if(key&&no)index.set(key,no);}return index;}
         function dashReg(inv,index){return String(inv[sanitizeKey('Permanent Reg No')]||'').trim()||index.get(String(inv[sanitizeKey('Frame #')]||inv[sanitizeKey('Chasis No')]||'').replace(/[^a-z0-9]/gi,'').toLowerCase())||'';}
@@ -9189,7 +9512,7 @@
             const base=bkReportInvoices().filter(imMatchReport),select=document.getElementById('reportUserFilter'),chosen=select.value,names=[...new Set(base.map(invoiceRequestingDealer).filter(Boolean))].sort();select.innerHTML='<option value="All">'+cpEsc(viewerLabel())+'</option>'+names.map(n=>`<option value="${cpEsc(n)}">${cpEsc(n)}</option>`).join('');select.value=names.includes(chosen)?chosen:'All';document.getElementById('reportUserFilterContainer').classList.remove('hidden');document.getElementById('reportUserFilterLabel').textContent='Filter by Dealer';
             let undated=0;const rows=base.filter(r=>{if(select.value!=='All'&&invoiceRequestingDealer(r)!==select.value)return false;const date=parseStandardDate(String(r[sanitizeKey('Invoice Date')]||'').split(' ')[0]);if(!date||isNaN(date)){undated++;return !start&&!end;}return (!start||date>=start)&&(!end||date<=end);});DASH.rows=rows;DASH.groups=[];const index=dashRegistrationIndex(),registered=rows.filter(r=>dashReg(r,index)),pending=rows.filter(r=>!dashReg(r,index)),dealers=new Set(rows.map(invoiceRequestingDealer).filter(Boolean)).size,models=new Set(rows.map(cpModel).filter(Boolean)).size,rate=rows.length?registered.length/rows.length*100:0;
             const cards=[['Total invoices',rows.length,rows,'indigo'],['Registered',registered.length,registered,'teal'],['Pending',pending.length,pending,'amber'],['Registration rate',rows.length?rate.toFixed(1)+'%':'—',registered,'blue'],['Active dealers',dealers,rows,'violet'],['Models sold',models,rows,'pink']];
-            root.innerHTML=`<div class="dash-hero"><div><span class="dash-eyebrow">RETAIL INTELLIGENCE</span><h2>Performance Dashboard</h2><p>${cpEsc(startText?cpDisplayDate(startText):'All dates')} ${endText?'→ '+cpEsc(cpDisplayDate(endText)):''} · ${cpEsc(select.value==='All'?'All accessible dealers':select.value)}</p></div><div class="dash-actions"><button data-dash-period="mtd">MTD</button><button data-dash-period="last">Last Month</button><button data-dash-export>Export Data ↓</button></div></div><div class="dash-kpis">${cards.map(([label,value,data,color])=>dashButton(data,label,`<span>${label}</span><strong>${typeof value==='number'?value.toLocaleString('en-IN'):value}</strong><small>${label==='Active dealers'||label==='Models sold'?'With invoices in selection':'Explore chart ↗'}</small>`,'dash-kpi '+color)).join('')}</div><div class="dash-grid"><section class="dash-card dash-wide"><header><div><h3>Weekly sales trend</h3><p>7-day periods · selected date range</p></div><span class="dash-pill">${rows.length.toLocaleString('en-IN')} invoices</span></header>${dashTrend(rows,start,end)}</section><section class="dash-card"><header><div><h3>Finance mix</h3><p>Mapped hypothecation · includes Cash</p></div></header>${dashDonut(dashGroups(rows,r=>dpDimensionValue(r,'hypo'),5),rows.length)}</section><section class="dash-card"><header><div><h3>${DASH.split==='category'?'Invoice Category':DASH.split==='bk'?'Location':'Dealer'} contribution</h3><p>Top 8 + remaining groups</p></div><select id="dashSplit" aria-label="Contribution by"><option value="dealer" ${DASH.split==='dealer'?'selected':''}>Dealer</option><option value="bk" ${DASH.split==='bk'?'selected':''}>BK Location</option><option value="category" ${DASH.split==='category'?'selected':''}>Invoice Category</option></select></header>${dashBars(dashGroups(rows,r=>dashDetailKey(r,DASH.split)),rows.length,'linear-gradient(90deg,#6366f1,#818cf8)')}</section><section class="dash-card"><header><div><h3>Model performance</h3><p>Master Group Name · Top 8 + remaining groups</p></div></header>${dashBars(dashGroups(rows,cpModel),rows.length,'linear-gradient(90deg,#0d9488,#2dd4bf)')}</section></div><p class="dash-caption">Registration status uses invoice or linked Vahan data. Active dealers = dealers with invoices in this selection.${undated?' '+undated+' invoices have missing/invalid dates and '+(start||end?'are excluded from this date range.':'are omitted from the trend.') :''}</p>`;dashEnhance(base);
+            root.innerHTML=`<div class="dash-hero"><div><span class="dash-eyebrow">RETAIL INTELLIGENCE</span><h2>Performance Dashboard</h2><p>${cpEsc(startText?cpDisplayDate(startText):'All dates')} ${endText?'→ '+cpEsc(cpDisplayDate(endText)):''} · ${cpEsc(select.value==='All'?'All accessible dealers':select.value)}</p></div><div class="dash-actions"><button data-dash-period="mtd">MTD</button><button data-dash-period="last">Last Month</button><button data-dash-export>Export Data ↓</button></div></div><div class="dash-kpis">${cards.map(([label,value,data,color])=>dashButton(data,label,`<span>${label}</span><strong>${typeof value==='number'?value.toLocaleString('en-IN'):value}</strong><small>${label==='Active dealers'||label==='Models sold'?'With invoices in selection':'Explore chart ↗'}</small>`,'dash-kpi '+color)).join('')}</div><div class="dash-grid"><section class="dash-card dash-wide"><header><div><h3>Weekly sales trend</h3><p>7-day periods · selected date range</p></div><span class="dash-pill">${rows.length.toLocaleString('en-IN')} invoices</span></header>${dashTrend(rows,start,end)}</section><section class="dash-card"><header><div><h3>Finance mix</h3><p>Mapped hypothecation · includes Cash</p></div></header>${dashDonut(dashGroups(rows,r=>dpDimensionValue(r,'hypo'),5),rows.length)}</section><section class="dash-card"><header><div><h3>${DASH.split==='category'?'Invoice Category':DASH.split==='bk'?'Location':'Dealer'} contribution</h3><p>Top 8 + remaining groups</p></div><select id="dashSplit" aria-label="Contribution by"><option value="dealer" ${DASH.split==='dealer'?'selected':''}>Dealer</option><option value="bk" ${DASH.split==='bk'?'selected':''}>BK Location</option><option value="category" ${DASH.split==='category'?'selected':''}>Invoice Category</option></select></header>${dashBars(dashGroups(rows,r=>dashDetailKey(r,DASH.split)),rows.length,'linear-gradient(90deg,#6366f1,#818cf8)')}</section><section class="dash-card"><header><div><h3>Model performance</h3><p>Master Group Name · Top 8 + remaining groups</p></div></header>${dashBars(dashGroups(rows,cpModel),rows.length,'linear-gradient(90deg,#0d9488,#2dd4bf)')}</section></div><p class="dash-caption">Registration status uses invoice or linked Vahan data. Active dealers = dealers with invoices in this selection.${undated?' '+undated+' invoices have missing/invalid dates and '+(start||end?'are excluded from this date range.':'are omitted from the trend.') :''}</p>`;dashEnhance(base);biAttach(root,base,rows,index,select.value,startText,endText);
         }
         const dashWidgetNames={dealer:'Dealer / Location',model:'Model performance',trend:'Weekly sales trend',mix:'Cash / Finance mix',ytd:'Financial Year YTD',monthcompare:'Period Comparison · Month vs Month',finance:'Finance penetration',calendar:'Sales calendar',project:'Project table'};
         const DASHSET={user:null,ready:false,value:null,confirmed:null,pending:0,queue:Promise.resolve(),unsubscribe:null,error:''};
@@ -10127,7 +10450,7 @@
         }
         function dtLoadMonth(){
             const month=document.getElementById('dtMonth').value,owner=currentUser,token=++DT.loadToken;
-            DT.loadedMonth='';dtStatus('Loading saved targets…');document.getElementById('dtReport').innerHTML='<p class="cp-muted">Loading targets…</p>';
+            document.getElementById('dtTotals').hidden=true;DT.loadedMonth='';dtStatus('Loading saved targets…');document.getElementById('dtReport').innerHTML='<p class="cp-muted">Loading targets…</p>';
             return get(ref(db,dtPath+'/'+month)).then(snap=>{
                 if(owner!==currentUser||token!==DT.loadToken||!DT.project)return;
                 DT.data={[month]:snap.val()||{}};DT.loadedMonth=month;dtRender();dtLegacyOptions(month);dtSavedChoices();dtStatus('');
@@ -10145,18 +10468,202 @@
         function dtSavedChoices(){
             const root=document.getElementById('dtSavedChoices');if(!root)return;
             const s=dtSelection(),p=dtProject(),buckets=DT.data[s.month]||{};
-            DT.savedChoices=Object.values(buckets).filter(b=>b.days&&Object.keys(b.days).length&&(currentUser.role==='Admin'||b.dealer&&cpDealers().includes(b.dealer)));
-            const rows=DT.savedChoices.map((b,i)=>`<option value="${i}">${cpEsc((b.rowId==='__all'?'All Models':p.models[b.rowId]?.name||'Unavailable model')+' · '+(b.dealer||'All dealers')+' · '+Object.values(b.days).reduce((a,n)=>a+Number(n||0),0)+' target')}</option>`).join('');
+            DT.savedChoices=Object.values(buckets).filter(b=>(b.monthlyGoal!=null||b.days&&Object.keys(b.days).length)&&(currentUser.role==='Admin'||b.dealer&&cpDealers().includes(b.dealer)));
+            const rows=DT.savedChoices.map((b,i)=>`<option value="${i}">${cpEsc((b.rowId==='__all'?'All Models':p.models[b.rowId]?.name||'Unavailable model')+' · '+(b.dealer||'All dealers')+' · '+(b.monthlyGoal??Object.values(b.days).reduce((a,n)=>a+Number(n||0),0))+' target'+(b.monthlyGoal!=null?' · Auto':''))}</option>`).join('');
             root.innerHTML=`${rows?`<label class="cp-muted">Saved targets for this month <select id="dtSavedPick" class="im-select"><option value="">Choose saved Model / Dealer…</option>${rows}</select></label>`:'<span class="cp-muted">No targets saved in this section for this month.</span>'}${DT.legacy.length&&dtEditable()?` <button class="cp-btn" data-dt="show-legacy">Previously saved project targets (${DT.legacy.length})</button>`:''}`;
         }
         function dtSelection(){return {month:document.getElementById('dtMonth').value,row:document.getElementById('dtRow').value,dealer:document.getElementById('dtDealer').value,cutoff:document.getElementById('dtCutoff').value};}
-        function dtSaved(p,s){return p.dailyTargets?.[s.month]?.[dtKey(s.row,s.dealer)]?.days||{};}
+        // Only manual dates and the monthly goal are persisted. Round the running share,
+        // then take successive differences: the last cumulative amount is exactly the goal.
+        const dtWeekNames=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+        const dtDealerWeekOff=new Map([
+          ['AGARWAL MOTORS.', 'Wednesday'],
+          ['VEER MOTORS.', 'Wednesday'],
+          ['SHREE BHAGIRATHI MOTORS', 'Friday'],
+          ['AL UZAIR AUTOMOBILES', 'Tuesday'],
+          ['SHRI GANGA MOTORS.', 'Saturday'],
+          ['SHRI MASHA AUTOS PVT. LTD.', 'Saturday']
+        ].map(([name,day])=>[imNorm(name),day]));
+        function dtDefaultOff(dealer,defaults=biTargets._weekOff){
+          return defaults?.[dtKey('__all',dealer)]??dtDealerWeekOff.get(imNorm(dealer))??'none';
+        }
+        function dtWeekOptions(value,inherit=false){
+          return [...(inherit?['default']:[]),'none',...dtWeekNames].map(v=>'<option value="'+v+'"'+(v===value?' selected':'')+'>'+(v==='default'?'Use default':v==='none'?'No Week-off':v)+'</option>').join('');
+        }
+        function dtPlan(buckets,month,row,dealer,changes={},defaults=biTargets._weekOff){
+          const plan=dtBasePlan(buckets,month,row,dealer,changes);
+          if(!dealer)return plan;
+          const off=buckets?.[dtKey('__all',dealer)]?.weekOff??dtDefaultOff(dealer,defaults);
+          const weekday=dtWeekNames.indexOf(off);
+          if(weekday<0)return plan;
+          const dates=dtDays(month),first=new Date(month+'-01T00:00:00Z').getUTCDay();
+          const offDates=new Set(dates.filter((d,i)=>(first+i)%7===weekday));
+          const working=dates.filter(d=>!offDates.has(d)),auto=working.filter(d=>plan.manual[d]==null);
+          const available=plan.goal!=null&&auto.length?auto:working;
+          const byDay=[0,1].map(day=>available.filter(d=>(first+Number(d.slice(-2))-1)%7===day));
+          const days={...plan.days},moved={};
+          const load=d=>Number(days[d]||0);
+          function credit(date,units){
+            if(!units)return;
+            days[date]=load(date)+units;
+            moved[date]=(moved[date]||0)+units;
+          }
+          for(const d of offDates){
+            const n=load(d);
+            if(days[d]!=null)days[d]=0;
+            if(!n)continue;
+            // Keep both shares in this month, even when the next week crosses a boundary.
+            const [sun,mon]=byDay.map(list=>list.find(date=>date>d)||list.at(-1));
+            if(!sun||!mon){
+              credit(sun||mon||available.find(date=>date>d)||available.at(-1),n);
+              continue;
+            }
+            const share=Math.round(n*65/100);
+            credit(sun,share);
+            credit(mon,n-share);
+          }
+          return {...plan,days,off,offDates,moved};
+        }
+        function dtSource(plan,d){
+          if(plan.offDates?.has(d))return 'Week-off';
+          if(plan.moved?.[d])return '+'+plan.moved[d]+' from week-off';
+          return plan.goal==null?'':plan.manual[d]==null?'Auto':'Manual';
+        }
+        function dtBasePlan(buckets,month,row,dealer,changes={}){
+          const b=buckets?.[dtKey(row,dealer)]||{},manual={...b.days};
+          for(const [date,n] of Object.entries(changes))if(n==null)delete manual[date];else manual[date]=n;
+          if(!dealer||row!=='__all'||b.monthlyGoal==null)return {days:manual,manual};
+          const goal=dtNumber(b.monthlyGoal),dates=dtDays(month),weights=buckets[dtKey('__all','')]?.days||{};
+          const free=dates.filter(d=>manual[d]==null),fixed=dates.reduce((n,d)=>n+dtNumber(manual[d]??0),0);
+          const left=goal-fixed,total=free.reduce((n,d)=>n+dtNumber(weights[d]??0),0);
+          if(left<0||(!free.length&&left))throw Error(dealer+': manual dates total '+fixed+' against '+goal+'. Clear some dates for Auto or adjust the total.');
+          const days={...manual};
+          let running=0,allocated=0;
+          for(const d of free){
+            running+=total?Number(weights[d]||0):1;
+            const next=Math.round(left*running/(total||free.length));
+            days[d]=next-allocated;allocated=next;
+          }
+          return {days,manual,goal,even:!total&&left>0};
+        }
+        function dtSaved(p,s){return dtPlan(p.dailyTargets?.[s.month],s.month,s.row,s.dealer).manual;}
+        const dtCanPlan=()=>currentUser?.role==='Admin'&&!aclSub()&&dtEditable();
+        function dtTotals(){
+          if(!dtCanPlan())throw Error('Admin access required.');
+          const {month}=dtSelection(),panel=document.getElementById('dtTotals');
+          if(!panel.hidden){panel.hidden=true;return;}
+          if(month!==DT.loadedMonth)throw Error('Wait for the selected month to load.');
+          const defaults={...biTargets._weekOff},buckets=DT.data[month]||{},dealers=cpDealers(),dates=dtDays(month);
+          const overall=dtMetrics(dates,buckets[dtKey('__all','')]?.days||{},{},dates.at(-1)).monthly;
+          dtToggleEditor(false);
+          panel.hidden=false;
+          panel.innerHTML=`<div class="cp-row cp-spread"><b>Dealer Monthly Targets · ${month} · All Models</b><button class="cp-btn" data-dt="totals">Close</button></div>
+            <p class="cp-muted" style="margin:8px 0">Whole Masha: <b>${overall}</b>. Enter monthly totals to follow the combined daily pattern. Blank = manual only. Default Week-off repeats every month. This Month overrides it for the selected month only. Week-off targets split within the month: 65% Sunday and 35% Monday, rounded to whole units. If only one is eligible, it gets the full share.</p>
+            <div class="im-scroll" style="max-height:330px"><table class="im-table"><thead><tr><th>Dealer</th><th>Monthly target</th><th>Default Week-off</th><th>This Month</th><th>Manual units</th><th>Auto units</th></tr></thead><tbody>
+            ${dealers.map((name,i)=>{const b=buckets[dtKey('__all',name)]||{};return `<tr><td>${cpEsc(name)}</td><td><input class="cp-input" type="number" min="0" max="1000000" step="1" style="width:125px" placeholder="Manual" aria-label="${cpEsc(name)}" value="${b.monthlyGoal??''}" data-goal="${i}"></td><td><select class="im-select" data-default-off aria-label="Default week-off for ${cpEsc(name)}">${dtWeekOptions(dtDefaultOff(name,defaults))}</select></td><td><select class="im-select" data-month-off aria-label="${month} week-off for ${cpEsc(name)}">${dtWeekOptions(b.weekOff??'default',true)}</select></td><td>${dtMetrics(dates,b.days||{},{},dates.at(-1)).monthly}</td><td data-free></td></tr>`}).join('')}
+            </tbody></table></div><div class="cp-row cp-spread" style="margin-top:12px"><strong role="status"></strong><button class="cp-btn cp-primary" data-commit>Save monthly targets</button></div>`;
+          const save=panel.querySelector('[data-commit]'),status=panel.querySelector('strong');
+          function preview(){
+            let sum=0,even=false;
+            const updates=[];
+            try{
+              for(const input of panel.querySelectorAll('[data-goal]')){
+                const dealer=dealers[input.dataset.goal],key=dtKey('__all',dealer),b=buckets[key]||{};
+                if(!input.validity.valid)throw Error('Use whole numbers from 0 to 1,000,000.');
+                const goal=input.value===''?null:dtNumber(input.value),cell=input.closest('tr').querySelector('[data-free]');
+                cell.textContent='—';
+                if(goal!=null){
+                  const p=dtPlan({...buckets,[key]:{...b,monthlyGoal:goal}},month,'__all',dealer);
+                  sum+=goal;even||=p.even;
+                  cell.textContent=goal-dtMetrics(dates,p.manual,{},dates.at(-1)).monthly;
+                }
+                const tr=input.closest('tr'),defaultOff=tr.querySelector('[data-default-off]').value,weekOff=tr.querySelector('[data-month-off]').value;
+                const oldDefault=dtDefaultOff(dealer,defaults),oldOff=b.weekOff??'default';
+                if(goal!==(b.monthlyGoal??null)||defaultOff!==oldDefault||weekOff!==oldOff)
+                  updates.push({dealer,key,goal,defaultOff,oldDefault,weekOff,oldOff});
+              }
+              status.textContent='Assigned: '+sum+' / '+overall+' · Difference: '+(overall-sum)+(even?' · No weights on free dates: split evenly.':'');
+              status.style.color=sum===overall?'#047857':'#b45309';save.disabled=!updates.length;
+              return updates;
+            }catch(err){status.textContent=err.message;status.style.color='#be123c';save.disabled=true;return [];}
+          }
+          panel.oninput=panel.onchange=preview;preview();
+          save.onclick=async()=>{
+            if(!dtCanPlan()||DT.busy||DT.loadedMonth!==month)return;
+            const updates=preview();if(!updates.length)return;
+            try{
+              await dtCommit(month,updates,true);
+              if(panel.isConnected){panel.hidden=true;dtResetDraft();dtRender();dtSavedChoices();dtStatus('Dealer monthly targets saved · '+month);showToast('Dealer monthly targets saved.');}
+            }catch(err){status.textContent=err.message;status.style.color='#be123c';}
+          };
+        }
+        async function dtCommit(month,updates,monthly=false){
+          const owner=currentUser,controls=[...document.querySelectorAll('#dtDialog button:not(:disabled),#dtDialog input:not(:disabled),#dtDialog select,#dtDialog textarea')];
+          DT.busy=true;controls.forEach(c=>c.disabled=true);
+          try{
+            const editDefaults=monthly&&updates.some(u=>u.defaultOff!==u.oldDefault);
+            const result=await runTransaction(ref(db,editDefaults?dtPath:dtPath+'/'+month),raw=>{
+              if(currentUser!==owner||!dtEditable()||(monthly&&!dtCanPlan()))return;
+              const data={...(editDefaults?raw?.[month]:raw)},defaults={...(editDefaults?raw?._weekOff:biTargets._weekOff)};
+              for(const {key,dealer,goal,row='__all',changes,defaultOff,oldDefault,weekOff,oldOff} of updates){
+                const b={...data[key],rowId:row,dealer,updatedAt:Date.now()};
+                if(monthly){
+                  if((b.monthlyGoal??null)!==(DT.data[month]?.[key]?.monthlyGoal??null))throw Error('Monthly targets changed. Reopen Day-wise Targets.');
+                  if((b.weekOff??'default')!==oldOff||dtDefaultOff(dealer,defaults)!==oldDefault)throw Error('Week-off changed. Reopen Day-wise Targets.');
+                  if(defaultOff!==oldDefault)defaults[key]=defaultOff;
+                  if(weekOff==='default')delete b.weekOff;else b.weekOff=weekOff;
+                  if(goal==null)delete b.monthlyGoal;else b.monthlyGoal=goal;
+                }else{
+                  if(currentUser.role!=='Admin'&&(!dealer||!cpDealers().includes(dealer)))return;
+                  if((b.monthlyGoal??null)!==(DT.data[month]?.[key]?.monthlyGoal??null))throw Error('Target changed. Reopen Day-wise Targets.');
+                  b.days=dtPlan(data,month,row,dealer,changes).manual;
+                }
+                data[key]=b;
+                dtPlan(data,month,row,dealer,{},defaults);
+              }
+              return editDefaults?{...raw,_weekOff:defaults,[month]:data}:data;
+            },{applyLocally:false});
+            if(!result.committed||owner!==currentUser)throw Error('Save cancelled. Reload targets.');
+            if(editDefaults)biTargets=result.snapshot.val()||{};
+            else biTargets[month]=result.snapshot.val()||{};
+            DT.data[month]=biTargets[month]||{};
+          }finally{DT.busy=false;controls.forEach(c=>c.disabled=false);}
+        }
+        function dtAutoEditor(s,plan,changes){
+          const box=document.getElementById('dtPreview'),dates=dtDays(s.month);
+          box.innerHTML=`<div class="cp-row cp-spread"><b>Monthly target: ${plan.goal}</b><button class="cp-btn" data-reset-auto>Reset all to Auto</button></div>
+          <p class="cp-muted">Leave blank for Auto. Enter 0 to fix a zero. Remaining units follow the Whole Masha plan.${plan.off?' '+plan.off+' is off. Enter values before week-off adjustments; see Final target.':''}</p>
+          <div class="im-scroll" style="max-height:295px"><table class="im-table"><thead><tr><th>Date</th><th>Manual</th><th>Final target</th><th>Source</th></tr></thead><tbody>
+          ${dates.map(d=>`<tr><td>${cpDisplayDate(d)}</td><td><input class="cp-input" type="number" min="0" step="1" placeholder="Auto" style="width:100px" data-dt-day="${d}" value="${changes[d]??plan.manual[d]??''}"></td><td></td><td></td></tr>`).join('')}
+          </tbody></table></div><div class="cp-row cp-spread" style="margin-top:10px"><b role="status"></b><button class="cp-btn cp-primary" data-dt="save">Save daily targets</button></div>`;
+          const inputs=[...box.querySelectorAll('input')],status=box.querySelector('b[role]'),save=box.querySelector('[data-dt]');
+          function refresh(){
+            try{
+              const p=dtPlan(DT.data[s.month],s.month,s.row,s.dealer,dtInputs(true));
+              for(const input of inputs){
+                const cells=input.closest('tr').cells,d=input.dataset.dtDay;
+                cells[2].textContent=p.days[d];cells[3].textContent=dtSource(p,d);
+              }
+              status.textContent='Total: '+plan.goal+' / '+plan.goal+(p.even?' · Free dates split evenly':'');status.style.color='#047857';save.disabled=false;
+            }catch(err){status.textContent=err.message;status.style.color='#be123c';save.disabled=true;}
+          }
+          box.querySelector('[data-reset-auto]').onclick=()=>{inputs.forEach(i=>i.value='');refresh();};
+          inputs.forEach(i=>i.oninput=refresh);refresh();
+        }
+        function dtInputs(auto){
+          const changes={};
+          for(const input of document.querySelectorAll('#dtPreview [data-dt-day]')){
+            if(!input.validity.valid)throw Error('Use non-negative whole numbers.');
+            changes[input.dataset.dtDay]=auto&&input.value===''?null:dtNumber(input.value);
+          }
+          return changes;
+        }
         function dtStatus(message){document.getElementById('dtStatus').textContent=message;}
         function dtResetDraft(){DT.draft=null;DT.token++;document.getElementById('dtPreview').innerHTML='';document.getElementById('dtPaste').value='';document.getElementById('dtFile').value='';}
         function dtOpen(){
             if(!currentUser)return;DT.project='daywise';DT.draft=null;DT.token++;const p=dtProject(),dialog=document.getElementById('dtDialog');
             const cutoff=dtYesterday(),month=cutoff.slice(0,7),rows=cpRows(p),dealer=currentUser.role==='Admin'?'':cpDealers()[0]||'';
-            dialog.innerHTML=`<div class="cp-row cp-spread"><div><h2 class="font-bold text-lg">Day-wise Targets</h2><p class="cp-muted">Plan vs live invoice actuals · Independent daily targets</p></div>${dtEditable()?'<button class="cp-btn cp-primary" data-dt="toggle-editor" aria-expanded="false">Import / Edit daily targets</button>':''}</div><div class="cp-toolbar" style="margin-top:14px"><label>Month<input id="dtMonth" type="month" value="${month}" class="cp-input"></label><label>${cpEsc(dpRowLabel(p))}<select id="dtRow" class="im-select"><option value="__all">All Models</option>${rows.map(r=>`<option value="${cpEsc(r.id)}">${cpEsc(r.name)}</option>`).join('')}</select></label><label>Dealer<select id="dtDealer" class="im-select">${currentUser.role==='Admin'?'<option value="">All accessible dealers</option>':''}${cpDealers().map(d=>`<option value="${cpEsc(d)}" ${d===dealer?'selected':''}>${cpEsc(d)}</option>`).join('')}</select></label><label>MTD through<input id="dtCutoff" type="date" value="${cutoff}" class="cp-input"></label></div>${dtEditable()?`<section id="dtEditor" hidden style="border:1px solid #dbe3ef;border-radius:12px;padding:14px;margin:12px 0"><div class="cp-row cp-spread"><b>Import / Edit daily targets</b><button class="cp-btn" data-dt="toggle-editor">Close editor</button></div><div id="dtSavedChoices" style="margin:10px 0"></div><div class="cp-row" style="margin:12px 0"><button class="cp-btn" data-dt="template">Download Excel template</button><input id="dtFile" type="file" accept=".xlsx,.xls,.csv,.tsv,.txt"><button class="cp-btn" data-dt="edit">Edit saved targets</button></div><textarea id="dtPaste" class="cp-input" rows="4" style="width:100%" placeholder="Paste date headers and target values from Excel, or Date / Target rows"></textarea><div class="cp-row" style="margin-top:10px"><button class="cp-btn" data-dt="preview">Validate & Preview</button></div><div id="dtPreview"></div><div id="dtLegacy" style="margin-top:12px"></div></section>`:'<textarea id="dtPaste" hidden></textarea><input id="dtFile" hidden><div id="dtPreview"></div>'}<div id="dtReport" style="margin:14px 0"></div><p id="dtStatus" role="status" class="cp-muted" style="margin-top:12px"></p>`;
+            dialog.innerHTML=`<div class="cp-row cp-spread"><div><h2 class="font-bold text-lg">Day-wise Targets</h2><p class="cp-muted">Plan vs live invoice actuals · Daily and monthly targets</p></div><div class="cp-row">${dtCanPlan()?'<button class="cp-btn" data-dt="totals">Dealer Monthly Targets</button>':''}${dtEditable()?'<button class="cp-btn cp-primary" data-dt="toggle-editor" aria-expanded="false">Import / Edit daily targets</button>':''}</div></div><section id="dtTotals" hidden style="margin:12px 0;padding:14px;border:1px solid #c7d2fe;border-radius:12px;background:#f8faff"></section><div class="cp-toolbar" style="margin-top:14px"><label>Month<input id="dtMonth" type="month" value="${month}" class="cp-input"></label><label>${cpEsc(dpRowLabel(p))}<select id="dtRow" class="im-select"><option value="__all">All Models</option>${rows.map(r=>`<option value="${cpEsc(r.id)}">${cpEsc(r.name)}</option>`).join('')}</select></label><label>Dealer<select id="dtDealer" class="im-select">${currentUser.role==='Admin'?'<option value="">All accessible dealers</option>':''}${cpDealers().map(d=>`<option value="${cpEsc(d)}" ${d===dealer?'selected':''}>${cpEsc(d)}</option>`).join('')}</select></label><label>MTD through<input id="dtCutoff" type="date" value="${cutoff}" class="cp-input"></label><label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="dtShowRecovery" style="accent-color:#4338ca;width:15px;height:15px">Show Recovery Plan</label></div>${dtEditable()?`<section id="dtEditor" hidden style="border:1px solid #dbe3ef;border-radius:12px;padding:14px;margin:12px 0"><div class="cp-row cp-spread"><b>Import / Edit daily targets</b><button class="cp-btn" data-dt="toggle-editor">Close editor</button></div><div id="dtSavedChoices" style="margin:10px 0"></div><div class="cp-row" style="margin:12px 0"><button class="cp-btn" data-dt="template">Download Excel template</button><input id="dtFile" type="file" accept=".xlsx,.xls,.csv,.tsv,.txt"><button class="cp-btn" data-dt="edit">Edit saved targets</button></div><textarea id="dtPaste" class="cp-input" rows="4" style="width:100%" placeholder="Paste date headers and target values from Excel, or Date / Target rows"></textarea><div class="cp-row" style="margin-top:10px"><button class="cp-btn" data-dt="preview">Validate & Preview</button></div><div id="dtPreview"></div><div id="dtLegacy" style="margin-top:12px"></div></section>`:'<textarea id="dtPaste" hidden></textarea><input id="dtFile" hidden><div id="dtPreview"></div>'}<div id="dtReport" style="margin:14px 0"></div><p id="dtStatus" role="status" class="cp-muted" style="margin-top:12px"></p>`;
             dtLoadMonth();
         }
         function dtActuals(p,s){
@@ -10169,19 +10676,42 @@
             return out;
         }
         function dtMetrics(days,targets,actual,cutoff){let monthly=0,target=0,retail=0;for(const d of days){monthly+=Number(targets[d]||0);if(d<=cutoff){target+=Number(targets[d]||0);retail+=actual[d]||0;}}return {monthly,target,retail,balance:target-retail,achievement:target?retail/target*100:null};}
+        function dtRecovery(dates,plan,cutoff,retail){
+          const work=dates.filter(d=>d>cutoff&&!plan.offDates?.has(d));
+          const past=dates.reduce((sum,d)=>sum+(d<=cutoff?Number(plan.days[d]||0):0),0);
+          const gap=Math.max(0,past-retail),extra={};
+          // Every working day gets an equal share. Give leftover units to lighter days first.
+          if(gap && work.length){
+            const share=Math.floor(gap/work.length),remainder=gap%work.length;
+            const lightest=[...work].sort((a,b)=>Number(plan.days[a]||0)-Number(plan.days[b]||0));
+            lightest.forEach((d,i)=>{extra[d]=share+(i<remainder?1:0);});
+          }
+          return {gap,extra,work};
+        }
+        function dtRecoveryReport({gap,work}){
+          if(!gap)return '';
+          return `<div style="margin:10px 0;padding:9px 12px;background:#eef2ff;border-radius:8px;color:#3730a3;font-size:13px">
+            <b>${biNum(gap)} units behind</b> · ${work.length} working days left
+          </div>`;
+        }
         function dtRender(){
             const p=dtProject(),s=dtSelection(),days=dtDays(s.month);if(DT.loadedMonth!==s.month)return;if(!s.cutoff||s.cutoff.slice(0,7)!==s.month)throw Error('MTD cutoff must be within the selected month.');
-            const targets=dtSaved(p,s),actual=dtActuals(p,s),m=dtMetrics(days,targets,actual,s.cutoff),f=n=>Number(n).toLocaleString('en-IN');
-            document.getElementById('dtReport').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:10px">${[['Monthly Target',f(m.monthly)],['MTD Target',f(m.target)],['MTD Actual',f(m.retail)],['MTD Balance',f(m.balance)],['MTD Achievement',m.achievement===null?'—':m.achievement.toFixed(1)+'%']].map(([label,value])=>`<div style="flex:1;min-width:130px;border:1px solid #dbe3ef;background:#f7f9ff;padding:12px;border-radius:10px"><span class="cp-muted">${label}</span><div style="font-size:22px;font-weight:700;color:#4f46e5">${value}</div></div>`).join('')}</div><p class="cp-muted" style="margin:8px 0">${Object.keys(targets).length} daily targets saved · MTD through ${cpDisplayDate(s.cutoff)} · Blank targets are not entered.</p><details open><summary class="font-semibold cursor-pointer">Day-wise Target vs Actual</summary><div class="im-scroll" style="max-height:350px"><table class="im-table"><thead><tr><th>Date</th><th>Target</th><th>Actual</th><th>Balance</th><th>Achievement %</th></tr></thead><tbody>${days.map(d=>{const t=targets[d],a=actual[d]||0,active=d<=s.cutoff;return `<tr style="${active?'':'opacity:.5'}"><td style="white-space:nowrap">${cpDisplayDate(d)}</td><td>${t===undefined?'—':f(t)}</td><td>${active?f(a):'—'}</td><td>${active&&t!==undefined?f(t-a):'—'}</td><td>${active&&t>0?(a/t*100).toFixed(1)+'%':'—'}</td></tr>`;}).join('')}</tbody></table></div></details>`;
+            const plan=dtPlan(DT.data[s.month],s.month,s.row,s.dealer),targets=plan.days,actual=dtActuals(p,s),m=dtMetrics(days,targets,actual,s.cutoff),f=n=>Number(n).toLocaleString('en-IN');
+            const recovery=dtRecovery(days,plan,s.cutoff,m.retail);
+            const showRecovery=document.getElementById("dtShowRecovery")?.checked&&recovery.gap>0&&recovery.work.length>0;
+            document.getElementById('dtReport').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:10px">${[['Monthly Target',f(m.monthly)],['MTD Target',f(m.target)],['MTD Actual',f(m.retail)],['MTD Balance',f(m.balance)],['MTD Achievement',m.achievement===null?'—':m.achievement.toFixed(1)+'%']].map(([label,value])=>`<div style="flex:1;min-width:130px;border:1px solid #dbe3ef;background:#f7f9ff;padding:12px;border-radius:10px"><span class="cp-muted">${label}</span><div style="font-size:22px;font-weight:700;color:#4f46e5">${value}</div></div>`).join('')}</div><p class="cp-muted" style="margin:8px 0">${plan.goal==null?Object.keys(plan.manual).length+' daily targets saved':'Auto plan · '+Object.keys(plan.manual).length+' manual dates'+(plan.even?' · Free dates split evenly':'')}${plan.off?' · Week-off: '+plan.off:''} · MTD through ${cpDisplayDate(s.cutoff)}</p>${dtRecoveryReport(recovery)}<details open><summary class="font-semibold cursor-pointer">Day-wise Target vs Actual</summary><div class="im-scroll" style="max-height:350px"><table class="im-table"><thead><tr><th>Date</th><th>Target</th>${showRecovery?'<th style="color:#4338ca">Recovery Plan</th>':''}<th>Actual</th><th>Balance</th><th>Achievement %</th></tr></thead><tbody>${days.map(d=>{const t=targets[d],a=actual[d]||0,active=d<=s.cutoff,plus=recovery.extra[d];return `<tr style="${active||showRecovery?'':'opacity:.5'}"><td style="white-space:nowrap">${cpDisplayDate(d)}</td><td>${t===undefined?'—':f(t)}${dtSource(plan,d)?' <small style="color:#64748b">'+dtSource(plan,d)+'</small>':''}</td>${showRecovery?`<td style="color:#4338ca;background:#f5f7ff">${plus==null?'—':'<b>'+f(Number(t||0)+plus)+'</b>'+(plus?' <small>(+'+f(plus)+')</small>':'')}</td>`:''}<td>${active?f(a):'—'}</td><td>${active&&t!==undefined?f(t-a):'—'}</td><td>${active&&t>0?(a/t*100).toFixed(1)+'%':'—'}</td></tr>`;}).join('')}</tbody></table></div></details>`;
         }
-        function dtPreview(days){const p=dtProject(),s=dtSelection();if(DT.loadedMonth!==s.month)throw Error('Wait for saved targets to load. If loading failed, reopen Day-wise Targets to retry.');if(!dtEditable())throw Error('Editing access required.');DT.draft={project:p.id,selection:JSON.stringify([s.month,s.row,s.dealer]),days};const old=dtSaved(p,s),merged={...old,...days};document.getElementById('dtPreview').innerHTML=`<p style="margin:12px 0"><b>${Object.keys(days).length} dates</b> · Imported total: <b>${Object.values(days).reduce((a,b)=>a+b,0)}</b> · Monthly total after save: <b>${Object.values(merged).reduce((a,b)=>a+Number(b),0)}</b></p><p class="cp-muted">Same dates will be updated. Other saved dates remain unchanged. Enter 0 to clear a day's target.</p><div class="im-scroll" style="max-height:240px"><table class="im-table"><thead><tr><th>Date</th><th>Target</th></tr></thead><tbody>${Object.keys(days).sort().map(d=>`<tr><td>${cpDisplayDate(d)}</td><td><input data-dt-day="${d}" type="number" min="0" step="1" class="cp-input" style="width:130px" value="${days[d]}"></td></tr>`).join('')}</tbody></table></div><button class="cp-btn cp-primary" data-dt="save" style="margin-top:10px">Save daily targets</button>`;dtStatus('Preview only — click Save daily targets to apply.');}
+        function dtPreview(days,editing=false){const p=dtProject(),s=dtSelection();if(DT.loadedMonth!==s.month)throw Error('Wait for saved targets to load. If loading failed, reopen Day-wise Targets to retry.');if(!dtEditable())throw Error('Editing access required.');DT.draft={project:p.id,selection:JSON.stringify([s.month,s.row,s.dealer]),days};const plan=dtPlan(DT.data[s.month],s.month,s.row,s.dealer);
+            if(plan.goal!=null){DT.draft.auto=true;dtStatus('');return dtAutoEditor(s,plan,editing?{}:days);}
+            const old=plan.manual,merged={...old,...days};document.getElementById('dtPreview').innerHTML=`<p style="margin:12px 0"><b>${Object.keys(days).length} dates</b> · Imported total: <b>${Object.values(days).reduce((a,b)=>a+b,0)}</b> · Monthly total after save: <b>${Object.values(merged).reduce((a,b)=>a+Number(b),0)}</b></p><p class="cp-muted">${plan.off?'Enter original targets before '+plan.off+' week-off adjustments.':'Same dates will be updated. Other saved dates remain unchanged.'} Enter 0 to clear a day's target.</p><div class="im-scroll" style="max-height:240px"><table class="im-table"><thead><tr><th>Date</th><th>Target</th></tr></thead><tbody>${Object.keys(days).sort().map(d=>`<tr><td>${cpDisplayDate(d)}</td><td><input data-dt-day="${d}" type="number" min="0" step="1" class="cp-input" style="width:130px" value="${days[d]}"></td></tr>`).join('')}</tbody></table></div><button class="cp-btn cp-primary" data-dt="save" style="margin-top:10px">Save daily targets</button>`;dtStatus('Preview only — click Save daily targets to apply.');}
         document.addEventListener('click',async e=>{
             const b=e.target.closest('[data-dt]');if(!b)return;const action=b.dataset.dt;
             try{
                 if(DT.busy)return;
                 if(action==='open'){window.showAppSection('daywiseTargetsSection');return;}
                 const p=dtProject(),s=dtSelection();
-                if(action==='toggle-editor'){dtToggleEditor();return;}
+                if(action==='totals'){dtTotals();return;}
+                if(action==='toggle-editor'){document.getElementById('dtTotals').hidden=true;dtToggleEditor();return;}
                 if(action==='show-legacy'){dtToggleEditor(true);document.querySelector('#dtLegacy details')?.setAttribute('open','');document.getElementById('dtLegacy')?.scrollIntoView({behavior:'smooth',block:'nearest'});return;}
                 if(action==='today'||action==='yesterday'){const d=new Date(cpToday()+'T12:00:00Z');if(action==='yesterday')d.setUTCDate(d.getUTCDate()-1);const date=d.toISOString().slice(0,10);if(date.slice(0,7)!==s.month){document.getElementById('dtMonth').value=date.slice(0,7);dtResetDraft();}document.getElementById('dtCutoff').value=date;if(date.slice(0,7)!==s.month)await dtLoadMonth();else dtRender();return;}
                 if(action==='refresh'){await dtLoadMonth();return;}
@@ -10189,20 +10719,28 @@
                 if(action==='legacy'){const old=DT.legacy[Number(document.getElementById('dtLegacyPick').value)];if(!old)throw Error('Choose saved targets.');dtPreview(dtParse([['Date','Target'],...Object.entries(old.days)],s.month));}
                 if(action==='template'){if(!window.XLSX)throw Error('Excel reader is still loading. Retry shortly.');const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet([['Date','Target'],...dtDays(s.month).map(d=>[d.slice(8)+'-'+d.slice(5,7)+'-'+d.slice(0,4),''])]),'Daily Targets');XLSX.writeFile(book,'Daywise_Targets_'+s.month+'.xlsx');}
                 if(action==='preview')dtPreview(dtParse(dtTextRows(document.getElementById('dtPaste').value),s.month));
-                if(action==='edit')dtPreview(Object.fromEntries(dtDays(s.month).map(d=>[d,dtSaved(p,s)[d]??0])));
+                if(action==='edit'){const old=dtSaved(p,s);dtPreview(Object.fromEntries(dtDays(s.month).map(d=>[d,old[d]??0])),true);}
                 if(action==='save'){
                     if(!DT.draft||DT.draft.project!==p.id||DT.draft.selection!==JSON.stringify([s.month,s.row,s.dealer]))throw Error('Selection changed. Validate the import again.');
-                    const days={};document.querySelectorAll('#dtPreview [data-dt-day]').forEach(input=>{days[input.dataset.dtDay]=dtNumber(input.value);});
-                    if(DT.loadedMonth!==s.month)throw Error('Wait for targets to load.');dtActuals(p,s);
-                    const key=dtKey(s.row,s.dealer),path=s.month+'/'+key,patch={};Object.entries(days).forEach(([d,n])=>patch[path+'/days/'+d]=n);patch[path+'/rowId']=s.row;patch[path+'/dealer']=s.dealer;patch[path+'/updatedAt']=Date.now();
-                    const owner=currentUser;DT.busy=true;const controls=[...document.getElementById('dtDialog').querySelectorAll('button,input,select,textarea')];controls.forEach(x=>x.disabled=true);dtStatus('Saving daily targets…');
-                    try{await update(ref(db,dtPath),patch);if(currentUser!==owner||DT.project!==p.id)return;DT.data[s.month]||={};const bucket=DT.data[s.month][key]||={};bucket.days={...(bucket.days||{}),...days};bucket.rowId=s.row;bucket.dealer=s.dealer;dtResetDraft();dtRender();dtSavedChoices();dtToggleEditor(false);dtStatus('Saved online successfully · '+s.month+' · '+(s.dealer||'All dealers')+' · '+(s.row==='__all'?'All Models':p.models[s.row]?.name||s.row));showToast('Daily targets saved successfully.');}finally{DT.busy=false;controls.forEach(x=>x.disabled=false);}
+                    if(DT.loadedMonth!==s.month)throw Error('Wait for targets to load.');
+                    dtActuals(p,s);
+                    const changes=dtInputs(DT.draft.auto);
+                    if(DT.draft.auto){
+                      const manual=DT.data[s.month][dtKey(s.row,s.dealer)].days||{};
+                      for(const d of Object.keys(changes))if(changes[d]===(manual[d]??null))delete changes[d];
+                    }
+                    dtPlan(DT.data[s.month],s.month,s.row,s.dealer,changes);
+                    dtStatus('Saving daily targets…');
+                    await dtCommit(s.month,[{key:dtKey(s.row,s.dealer),dealer:s.dealer,row:s.row,changes}]);
+                    dtResetDraft();dtRender();dtSavedChoices();dtToggleEditor(false);
+                    dtStatus('Saved online successfully · '+s.month+' · '+(s.dealer||'All dealers')+' · '+(s.row==='__all'?'All Models':p.models[s.row]?.name||s.row));showToast('Daily targets saved successfully.');
                 }
             }catch(err){const status=document.getElementById('dtStatus');if(status)status.textContent=err.message;else showToast(err.message);}
         });
         document.addEventListener('change',async e=>{
             if(!e.target.closest('#dtDialog')||DT.busy)return;
             try{
+                if(e.target.id==='dtShowRecovery'){dtRender();return;}
                 if(e.target.id==='dtSavedPick'){const b=DT.savedChoices?.[Number(e.target.value)];if(e.target.value===''||!b)return;const row=document.getElementById('dtRow'),dealer=document.getElementById('dtDealer');if(![...row.options].some(o=>o.value===b.rowId)||![...dealer.options].some(o=>o.value===(b.dealer||'')))throw Error('Saved model/dealer is no longer available.');row.value=b.rowId;dealer.value=b.dealer||'';dtResetDraft();dtRender();dtStatus('Loaded saved targets from the selected month.');return;}
                 if(['dtMonth','dtRow','dtDealer','dtCutoff'].includes(e.target.id)){if(e.target.id==='dtMonth'){const month=e.target.value,days=dtDays(month),yesterday=dtYesterday();document.getElementById('dtCutoff').value=yesterday.slice(0,7)===month?yesterday:days.at(-1);}if(e.target.id!=='dtCutoff')dtResetDraft();if(e.target.id==='dtMonth')await dtLoadMonth();else{dtRender();dtStatus('');}}
                 if(e.target.id==='dtFile'){
@@ -10324,6 +10862,101 @@
         dtSection.addEventListener('click',e=>{const b=e.target.closest('[data-sm-tab]');if(b&&b.getAttribute('aria-pressed')!=='true'){smTab(b.dataset.smTab==='sales');if(b.dataset.smTab==='daily'&&aclCan('daywiseTargetsSection','daily')&&!DT.project)dtOpen();}});
         const smLogout=window.handleLogout;window.handleLogout=function(){smDispose();smLogout();};
         const dtNav=document.createElement('button');dtNav.id='navBtn_daywiseTargetsSection';dtNav.className=document.getElementById('navBtn_customProjectSection').className;dtNav.innerHTML='<span class="sidebar-icon">▦</span><span class="ml-3 sidebar-text">Day-wise Targets</span>';dtNav.onclick=()=>window.showAppSection('daywiseTargetsSection');document.getElementById('navBtn_customProjectSection').after(dtNav);
+        const raceAllowed=()=>currentUser?.role==='Admin'&&!aclSub();
+        const raceNav=document.createElement('button'),raceRoot=document.createElement('section');
+        raceNav.id='navBtn_raceSection';raceNav.className=dtNav.className+' hidden';
+        raceNav.innerHTML='<svg class="sidebar-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2q0 6 5 6m11-6h4q0 6-5 6M12 14v6m-5 1h10"/></svg><span class="ml-3 sidebar-text">Race to Target</span>';
+        raceNav.onclick=()=>window.showAppSection('raceSection');dtNav.after(raceNav);
+        raceRoot.id='raceSection';raceRoot.className='hidden flex-col w-full bg-white border border-slate-200 rounded-xl shadow-sm';dtSection.after(raceRoot);
+        const raceEl=id=>raceRoot.querySelector('#race'+id);
+        function raceRange(mode,today){
+          const end=mode==='mtd'?dtYesterday(today):today;
+          return {start:mode==='mtd'?end.slice(0,7)+'-01':end,end};
+        }
+        function racePreset(mode){
+          const today=cpToday(),range=raceRange(mode,today);
+          raceEl('Start').max=raceEl('End').max=today;
+          raceEl('Start').value=range.start;raceEl('End').value=range.end;
+          raceRender();
+        }
+        function raceOpen(){
+          if(!raceAllowed())return;
+          raceRoot.innerHTML=`<div class="cp-row cp-spread"><h2 style="font-size:20px;font-weight:750">Race to Target <span style="font-weight:500;color:#64748b">— Leaderboard</span></h2><span id="raceLive"></span></div>
+            <div class="cp-toolbar" style="margin:14px 0"><label>Dealer Group${qpDealerGroupSelect('AD','id="raceGroup"')}</label>
+            <label>Start Date<input type="date" class="cp-input" id="raceStart"></label>
+            <label>End Date<input type="date" class="cp-input" id="raceEnd"></label>
+            <div class="race-periods" role="group" aria-label="Report period">
+              <button id="raceToday" class="cp-btn" type="button">Today</button>
+              <button id="raceMTD" class="cp-btn" type="button">MTD</button>
+            </div></div>
+            <div id="raceResults" aria-live="polite"></div>`;
+          raceEl('Today').onclick=()=>racePreset('today');
+          raceEl('MTD').onclick=()=>racePreset('mtd');
+          raceRoot.onchange=raceRender;
+          racePreset('today');
+        }
+        function raceRows(start,end,group){
+          const map=new Map(),months=Object.keys(biTargets).filter(m=>m>=start.slice(0,7)&&m<=end.slice(0,7)&&/^\d{4}-(0[1-9]|1[012])$/.test(m));
+          function add(name){
+            if(!name||group!=='all'&&qpDealerGroup({__requestingDealer:name})!==group)return;
+            if(!map.has(name))map.set(name,{name,n:0,target:null});
+            return map.get(name);
+          }
+          cpDealers().forEach(add);
+          for(const m of months)for(const b of Object.values(biTargets[m]||{}))if(b?.rowId==='__all')add(b.dealer);
+          const data=cpInvoiceDateIndex(cpInvoices()),from=parseStandardDate(start).getTime(),until=parseStandardDate(end).setHours(23,59,59,999);
+          for(let i=cpDateLowerBound(data,from);i<data.length&&data[i].time<=until;i++){
+            const inv=data[i].inv,r=add(cpDealerName(inv));if(!r||!cpModel(inv))continue;
+            r.n++;
+          }
+          const rows=[...map.values()];
+          for(const r of rows){
+            for(const m of months){
+              const {days}=dtPlan(biTargets[m],m,'__all',r.name);
+              for(const [d,n] of Object.entries(days))if(d>=start&&d<=end&&n!=null)r.target=(r.target??0)+Number(n);
+            }
+            r.score=r.target>0?r.n/r.target:null;
+          }
+          rows.sort((a,b)=>(b.score??-1)-(a.score??-1)||b.n-a.n||a.name.localeCompare(b.name));
+          rows.forEach((r,i)=>{if(r.score!=null)r.rank=i&&r.score===rows[i-1].score?rows[i-1].rank:i+1;});
+          return rows;
+        }
+        function raceRender(){
+          if(!raceAllowed()||!fastVisible('raceSection')||!raceEl('Results'))return;
+          const out=raceEl('Results'),start=raceEl('Start').value,end=raceEl('End').value;
+          const today=cpToday(),valid=start&&end&&start<=end&&end<=today;
+          const period=!valid?'':start===end&&end===today?'Today ':start===end.slice(0,7)+'-01'?'MTD ':'';
+          for(const label of ['Today','MTD'])raceEl(label).setAttribute('aria-pressed',String(period.trim()===label));
+          raceEl('Live').textContent=brConnected?'● Live':'Offline · Last synced data';
+          raceEl('Live').style.color=brConnected?'#047857':'#b45309';
+          if(!valid){out.textContent='Choose a valid date range ending today or earlier.';return;}
+          if(!IM.invoicesReady){out.textContent='Loading invoices…';return;}
+          try{
+            const rows=raceRows(start,end,raceEl('Group').value);
+            if(!rows.length){out.textContent='No dealers in this group.';return;}
+            const ranked=rows.filter(r=>r.target>0),actual=rows.reduce((a,r)=>a+r.n,0),target=ranked.reduce((a,r)=>a+r.target,0),matched=ranked.reduce((a,r)=>a+r.n,0);
+            const summary=[['Target',biNum(target)],['Actual',biNum(actual)],['Achievement',biPct(matched,target)]];
+            const month=end.slice(0,7),dates=dtDays(month),group=raceEl('Group').value;
+            const monthlyRows=raceRows(dates[0],dates.at(-1),group);
+            const monthlyActual=monthlyRows.reduce((sum,r)=>sum+r.n,0);
+            const overall=biTargets[month]?.[dtKey('__all','')]?.days;
+            const monthlyTarget=group==='all'&&overall&&dates.some(d=>overall[d]!=null)
+              ?dtMetrics(dates,overall,{},dates.at(-1)).monthly
+              :monthlyRows.reduce((sum,r)=>sum+(r.target||0),0);
+            out.innerHTML=`<div class="race-summary">${summary.map(([k,v])=>'<div>'+period+k+'<b>'+v+'</b></div>').join('')}
+              <div>Monthly Ach % · ${cpDisplayDate(dates[0]).slice(3)}<b>${biPct(monthlyActual,monthlyTarget)}</b><span>Monthly Target: ${biNum(monthlyTarget)} · Monthly Actual: ${biNum(monthlyActual)}</span></div></div>
+              <div class="cp-row cp-spread" style="margin:16px 0 8px"><b>${cpDisplayDate(start)}${start===end?'':' → '+cpDisplayDate(end)}</b><span class="cp-muted">Ranked by achievement · Highest first</span></div>
+              <div class="im-scroll"><table class="im-table"><thead><tr><th>Rank</th><th>Dealer Name</th><th>Target</th><th>Actual</th><th>Variance</th><th>Achievement</th></tr></thead>
+              <tbody>${rows.map(r=>{
+                const color=r.score==null?'#64748b':'#4338ca';
+                return `<tr><td><b class="race-rank" data-place="${r.rank||0}">${r.rank?'#'+r.rank:'—'}</b></td>
+                <td><b>${cpEsc(r.name)}</b></td>
+                <td>${r.target==null?'Not set':biNum(r.target)}</td><td><b>${biNum(r.n)}</b></td><td>${r.target==null?'—':biNum(r.target-r.n)}</td>
+                <td style="color:${color}"><b>${biPct(r.n,r.target)}</b><div class="race-track"><div style="background:${color};width:${Math.min(100,100*r.score)}%"></div></div></td></tr>`;
+              }).join('')}</tbody></table></div>
+              <p class="cp-muted" style="margin-top:10px">${ranked.length<rows.length?'Dealers with zero or missing targets are excluded from the selected period’s ranks and achievement. Monthly Ach % uses total monthly actuals.':''}</p>`;
+          }catch(err){out.textContent=err.message;}
+        }
         const dtOldShow=window.showAppSection;window.showAppSection=function(id){
             if(DT.busy){if(id!=='daywiseTargetsSection')showToast('Please wait for the daily targets save to finish.');return;}
             if(id!=='daywiseTargetsSection'){DT.token++;DT.loadToken++;DT.project=null;DT.draft=null;DT.loadedMonth='';DT.data={};}
@@ -10333,6 +10966,7 @@
                 let aclPage='';
         const aclStyle=document.head.appendChild(document.createElement('style'));
         function aclRefresh(){
+          raceNav.classList.toggle('hidden',!raceAllowed());
           const hide=[];
           if(isDealerViewer())hide.push('#navBtn_extractorSectionUser','#navBtn_extractorCusSection','[onclick*="markRc"]','[onclick*="markHsrp"]','[onclick*="openRcHandover"]','[onclick*="openHsrpHandover"]','[onclick*="promptRc"]','[onclick*="promptHsrp"]');
           if(aclSub()||isDealerViewer()){
@@ -10385,6 +11019,7 @@
         window.showAppSection=id=>{
           if(!currentUser||(aclSub()||isDealerViewer())&&(!aclCan(id)||id==='news'))return;
           if(DT.busy)return aclShow(id);
+          if(id==='raceSection'&&!raceAllowed())return;
           aclPage=id;
           if(aclSub()||isDealerViewer()){
             if(id==='reportsSection'&&(!aclCan(id,currentReportTab)||currentReportTab==='summary'))window.switchReportTab(aclFirst(id,currentReportTab));
@@ -10395,11 +11030,13 @@
             if(state)state.tab=aclFirst(id,state.tab);
           }
           aclShow(id);
+          if(id==='raceSection')raceOpen();
         };
         window.goHome=()=>{aclRefresh();const first=Object.keys(aclPages).find(id=>id!=='news'&&aclCan(id));if(first)window.showAppSection(first);else window.handleLogout();};
         hsNews.id='aclNews';
         const aclLogout=window.handleLogout;
         window.handleLogout=()=>{
+          raceRoot.replaceChildren();raceNav.classList.add('hidden');
           const sub=aclSub()||isDealerViewer();aclPage='';document.getElementById('brDialog')?.remove();
           document.getElementById('usersTableBody').replaceChildren();
           document.getElementById('editRecordForm').replaceChildren();
