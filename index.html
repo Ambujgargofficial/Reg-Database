@@ -8971,7 +8971,14 @@
         function bkSelect(value='all',attrs='',project=null){value=bkFilterName(value);const active=project?bkProjectNames(project):null;return `<select class="im-select" ${attrs}><option value="all">All Locations</option><option value="unmapped" ${value==='unmapped'?'selected':''}>Unmapped</option>${bkReportLocations().filter(n=>!active||active.has(n)||n===value).map(n=>`<option value="${cpEsc(n)}" ${value===n?'selected':''}>${cpEsc(n)}</option>`).join('')}</select>`;}
         function bkDealers(){return fastMemo('dealers',[masterInvoices,IM.config,BK.config],()=>[...new Set([...Object.values(imRules()).map(r=>r.name),...masterInvoices.map(r=>String(r[sanitizeKey('Requesting Dealer')]||r.Dealer||r['Dealer Name']||'').trim()),...Object.values(BK.config.locations||{}).map(r=>r.dealer)].filter(Boolean))].sort());}
         function bkDealerSelect(value,attrs=''){return `<select class="im-select" ${attrs}><option value="">Unmapped</option>${bkDealers().map(n=>`<option value="${cpEsc(n)}" ${value===n?'selected':''}>${cpEsc(n)}</option>`).join('')}</select>`;}
-        function bkReportInvoices(){const loc=document.getElementById('bkReportFilter')?.value||'all',type=document.getElementById('bkReportType')?.value||'all',cat=document.getElementById('bkReportCategory')?.value||'all';return bkEffectiveInvoices().filter(inv=>(currentUser?.role==='Admin'||window.isRecordOwnedByCurrentUser(inv))&&cpInvoiceMatches(inv,{bk:loc,type,category:cat,dealerGroup:document.getElementById('qpReportDealerGroup')?.value||'all'}));}
+        function bkReportCriteria(){
+          const read=id=>document.getElementById(id)?.value||'all';
+          return {bk:read('bkReportFilter'),type:read('bkReportType'),category:read('bkReportCategory'),dealerGroup:read('qpReportDealerGroup')};
+        }
+        function bkReportInvoices(){
+          const criteria=bkReportCriteria();
+          return bkEffectiveInvoices().filter(inv=>(currentUser?.role==='Admin'||window.isRecordOwnedByCurrentUser(inv))&&cpInvoiceMatches(inv,criteria));
+        }
         async function bkSave(patch){if(!imAdmin()||!BK.loaded)throw Error('Admin access and loaded mapping settings required');await update(ref(db,'users/admin_settings/bk_mapping'),patch);}
         function bkComplete(rule){return !!(rule?.dealer&&rule?.type&&rule?.category);}
         function bkRender(){const root=document.getElementById('bkRoot');if(!root||!imAdmin())return;const names=bkLocations(),unmapped=names.filter(n=>!bkComplete(bkRule(n))),q=BK.query.toLowerCase();let rows=(BK.tab==='unmapped'?unmapped:BK.tab==='mapped'?names.filter(n=>bkComplete(bkRule(n))):names).filter(n=>[n,bkRule(n)?.dealer,bkRule(n)?.universalName].join(' ').toLowerCase().includes(q));const pages=Math.max(1,Math.ceil(rows.length/75));BK.page=Math.min(BK.page,pages);
@@ -9380,6 +9387,22 @@
           box.querySelector('[data-bi-card]').onclick=()=>biCard(dealer,end);
           root.querySelector('.dash-kpis').after(box);
         }
+        // Only the rank leaves this aggregation. Keep the card and picker on owned rows.
+        function biRetailRank(dealer,start,end){
+          const criteria=bkReportCriteria(),counts=new Map();
+          for(const inv of invoiceRecords.values()){
+            const date=dashInvoiceDate(inv);
+            if(!date||date<start||date>end)continue;
+            const name=invoiceRequestingDealer(inv);
+            if(!name||!cpInvoiceMatches(inv,criteria)||!imMatchReport(inv))continue;
+            counts.set(name,(counts.get(name)||0)+1);
+          }
+          const own=counts.get(dealer);
+          if(!own)return '—';
+          let rank=1;
+          for(const n of counts.values())if(n>own)rank++;
+          return rank+' / '+counts.size;
+        }
         function biCard(selected,end){
           if(!currentUser||!aclCan('dashboardSection')||document.getElementById('biDialog'))return;
           if(!IM.invoicesReady||!VAHAN.ready)return showToast('Waiting for invoices and registrations. Please retry shortly.');
@@ -9415,8 +9438,7 @@
             const start=m+'-01';
             const {now,prior}=biPeriod(combined?cpInvoices().filter(r=>cpModel(r)):base,start,last),same=r=>combined||invoiceRequestingDealer(r)===dealer;
             const stats=biStats(now.filter(same),prior.filter(same),index,start,last);
-            const counts=biGroups(now,invoiceRequestingDealer).filter(([k])=>names.includes(k));
-            const rank=stats.n?(1+counts.filter(([,n])=>n>stats.n).length)+' / '+counts.length:'—';
+            const rank=combined||!stats.n?'—':biRetailRank(dealer,start,last);
             let monthly='',target='Not set',achievement='—',stock='Unavailable',stamp='Latest mapped stock';
             if(!combined&&filters.length)target='Filtered';
             else if(!aclCan('daywiseTargetsSection','daily'))target='Unavailable';
@@ -9461,7 +9483,7 @@
           text('REG DATA     /     DEALER REPORT CARD',48,52,21,'#c7d2fe',700);
           text(s.name,48,116,48,white,700,1090);
           text(cpDisplayDate(s.start)+'  –  '+cpDisplayDate(s.last),48,163,27,white);
-          text(s.combined?'All dealers · All models':'Retail rank: '+s.rank+'   ·   Active dealers in view',1152,163,22,'#ccfbf1',700,580,'right');
+          text(s.combined?'All dealers · All models':'Retail rank: '+s.rank+'   ·   Active dealers in network',1152,163,22,'#ccfbf1',700,580,'right');
           text(s.filters.length?'Filters: '+s.filters.join('  /  '):'All locations and invoice categories',48,204,21,'#c7d2fe');
           const tiles=[
             ['MTD Actual',biNum(s.n),s.monthly?'Monthly Target: '+s.monthly:'Total invoices',blue],
