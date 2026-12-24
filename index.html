@@ -240,6 +240,39 @@
 #reportDashboardView .dash-actions button.dash-period-active::before{content:"✓";margin-right:4px;font-weight:900;}
 #reportDashboardView .dash-actions button:focus-visible{outline:2px solid #fbbf24;outline-offset:3px;}
 
+#reportGSTView [hidden]{display:none!important}
+#gstResults{container-type:inline-size}
+#reportGSTView .gst-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+#reportGSTView .gst-card{--ink:#4338ca;--wash:#eef2ff;--edge:#dce2fc;display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 8px;background:linear-gradient(110deg,#fff 45%,var(--wash));border:1px solid var(--edge);border-radius:14px;padding:16px 18px;box-shadow:0 2px 4px #17254006;color:var(--ink)}
+#reportGSTView .gst-card:nth-child(2){--ink:#be3452;--wash:#fff1f3;--edge:#fadbe1}
+#reportGSTView .gst-card:last-child{--ink:#047857;--wash:#e6faf3;--edge:#c5ebde}
+#reportGSTView .gst-card span{font-size:13px;color:#45546c;font-weight:600;line-height:1.35}
+#reportGSTView .gst-card b{font-size:29px;line-height:1.1;font-weight:750;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+#reportGSTView .gst-card svg{grid-column:2;grid-row:1/3;background:#ffffffdc;border:1px solid var(--edge);border-radius:12px;width:42px;height:42px;padding:9px;box-sizing:border-box}
+@container(max-width:720px){
+ #reportGSTView .gst-cards{gap:6px;margin:12px 0}
+ #reportGSTView .gst-card{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;padding:10px;border-radius:10px}
+ #reportGSTView .gst-card svg{grid-area:1/1;width:28px;height:28px;padding:4px;border-radius:8px}
+ #reportGSTView .gst-card span{font-size:12px;align-self:start;text-wrap:balance}
+ #reportGSTView .gst-card b{font-size:clamp(17px,5cqi,24px);overflow-wrap:anywhere}
+}
+@container(max-width:320px){
+ #reportGSTView .gst-cards{grid-template-columns:1fr}
+ #reportGSTView .gst-card{grid-template-columns:auto 1fr auto;grid-template-rows:auto}
+ #reportGSTView .gst-card span{align-self:center}
+}
+#reportGSTView .gst-warn{background:#fff7df;color:#874608;padding:10px;border-radius:8px;margin:10px 0}
+#reportGSTView :is(td,th){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding:11px}
+#reportGSTView :is(td,th):first-child{text-align:left}
+#reportGSTView .im-scroll{width:100%;max-width:100%;overflow-x:auto;border:1px solid #dce3f2;border-radius:12px;padding:0}
+#reportGSTView .im-table{width:100%;min-width:100%;margin:0;font-size:14px}
+#reportGSTView .im-table :is(th,td){padding:13px clamp(12px,1.4vw,22px)}
+#reportGSTView .im-table th{font-size:13px;font-weight:600;color:#42526b;background:#f6f8fc}
+#reportGSTView tfoot td{background:#eef2ff;font-size:15px;font-weight:700;color:#35318b;border-bottom:0}
+#reportGSTView .gst-single td{background:#f4f6ff;color:#303788;font-size:clamp(15px,1.24vw,18px);padding-block:19px;font-weight:650;border-bottom:0}
+#reportGSTView .gst-single td:first-child{box-shadow:inset 4px 0 #4f46e5}
+#reportGSTView :is(.gst-single,tfoot) td:last-child{background:#e9faf4;color:#047857;font-weight:750;font-size:clamp(16px,1.35vw,20px)}
+
 #salesWaterfall{border:1px solid #dbe3f2;border-radius:10px;font-size:13px;color:#172540;min-width:0;max-width:100%}
 #salesWaterfall[hidden]{display:none}
 #salesWaterfall h3{padding:10px 13px;background:#f6f8ff;border-radius:9px;color:#4338ca;font-weight:650}
@@ -307,6 +340,33 @@
 </style>
 <style>
 .hs-contact.cp-btn{background:linear-gradient(120deg,#4f46e5,#7c3aed);color:#fff;border:0;box-shadow:0 4px 12px #4f46e530;padding:11px 18px;font-weight:700}.hs-contact:hover{filter:brightness(1.08)}
+.hs-ticket{border:1px solid #dbe3ef;border-radius:12px;overflow:hidden;background:white;color:#172540;font-size:14px}
+.hs-ticket>summary,.hs-meta,.hs-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hs-ticket summary{cursor:pointer;list-style:none}
+.hs-ticket summary::-webkit-details-marker{display:none}
+.hs-ticket summary:focus-visible{outline:2px solid #6366f1;outline-offset:-3px}
+.hs-ticket>summary{padding:13px 16px}
+.hs-ticket>summary:hover,.hs-ticket[open]>summary{background:#f8faff}
+.hs-ticket>summary:after{content:'';width:8px;height:8px;border:solid #64748b;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px 6px}
+.hs-ticket[open]>summary:after{transform:rotate(225deg);margin-top:6px}
+.hs-title{flex:1;min-width:140px;overflow-wrap:anywhere}
+.hs-title small,.hs-ticket time{display:block;color:#61718b;font-size:12px;font-weight:500}
+.hs-title small{margin-top:3px}
+.hs-pill,.hs-meta span{font-weight:600;font-size:12px;color:#4338ca;background:#eef2ff;border-radius:20px;padding:4px 10px}
+.hs-ticket[data-status="In Process"] .hs-pill{background:#fff5df;color:#92400e}
+.hs-ticket[data-status="Resolved"] .hs-pill,.hs-closed{background:#e7faf2;color:#047857}
+.hs-detail{padding:16px;border-top:1px solid #e2e8f0}
+.hs-meta{font-size:13px;overflow-wrap:anywhere;gap:7px}
+.hs-meta time{margin-left:auto}
+.hs-detail p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;margin:6px 0 0}
+.hs-detail ol{margin:12px 0;padding:0;list-style:none}
+.hs-detail li{padding:12px 14px;background:#f7f9ff;border-left:3px solid #818cf8;border-radius:3px 10px 10px 3px;margin-top:8px}
+.hs-closed{padding:10px 13px;border-radius:8px;font-size:13px;font-weight:600;margin-top:12px}
+.hs-new{margin-top:12px}
+.hs-new summary{color:#4338ca;font-size:13px;font-weight:600;padding:5px 0}
+.hs-new textarea{display:block;box-sizing:border-box;width:100%;max-width:none;resize:vertical;border:1px solid #cbd5e1;border-radius:9px;padding:10px 12px;margin:7px 0 10px;font:inherit}
+.hs-actions{font-size:13px}.hs-actions [role=status]{color:#9f1239}
+@media(max-width:640px){.hs-ticket>summary time{order:4;width:100%}.hs-meta time{width:100%;margin:0}.hs-detail,.hs-ticket>summary{padding:11px}}
 .hs-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.hs-choice{position:relative;text-align:left;background:linear-gradient(120deg,#eef2ff,#fff);border:1px solid #c7d2fe;border-radius:16px;padding:20px;display:grid;grid-template-columns:44px 1fr;column-gap:14px;row-gap:7px;transition:box-shadow .15s,transform .15s}.hs-choice:hover{box-shadow:0 6px 18px #6366f120;transform:translateY(-2px)}.hs-choice-icon{grid-row:span 3;background:#fff;color:#4f46e5;border-radius:12px;text-align:center;padding:8px;font-size:24px}.hs-choice strong{font-size:16px}.hs-choice small{color:#64748b;font-size:13px}.hs-choice-arrow{color:#4f46e5;font-size:13px;font-weight:600}.hs-idea{background:linear-gradient(120deg,#ecfdf5,#fff);border-color:#a7f3d0}.hs-idea .hs-choice-icon,.hs-idea .hs-choice-arrow{color:#059669}
 .hs-form-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}#hsForm{padding:20px}#hsForm input,#hsForm textarea{display:block;width:100%;max-width:none;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:11px 13px;background:white;font:inherit}#hsForm textarea{min-height:190px;resize:vertical;margin-top:7px}#hsForm label{color:#475569}#hsForm label.flex-1{min-width:240px}
 #hsModal::backdrop{background:#0f172a80;backdrop-filter:blur(3px)}.hs-editor{border:1px solid #c7d2fe;background:#f8faff;border-radius:12px;padding:13px;margin-bottom:18px}.hs-editor summary{cursor:pointer;color:#4f46e5;font-weight:700}.hs-editor form{margin-top:14px}.hs-editor label{display:block;font-size:13px;font-weight:600;color:#475569}.hs-editor input,.hs-editor textarea{display:block;width:100%;max-width:none;box-sizing:border-box;padding:11px 13px;border:1px solid #cbd5e1;border-radius:9px;background:white;font:inherit;margin:6px 0 12px}.hs-editor textarea{min-height:200px;resize:vertical;font-size:14px;line-height:1.6}.hs-editor small{color:#64748b}.hs-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.hs-toolbar button{background:white;border:1px solid #c7d2fe;border-radius:7px;padding:6px 10px;color:#4338ca;font-size:12px}.hs-publish{display:flex;gap:12px;align-items:center;margin-top:12px;font-size:13px}.hs-preview{border:1px solid #e2e8f0;border-radius:14px;padding:20px;background:linear-gradient(135deg,#f8faff,#fff)}.hs-preview-label{font-size:10px;letter-spacing:1.5px;font-weight:700;color:#6366f1;margin-bottom:8px}.hs-preview h3{font-size:21px;font-weight:700;margin-bottom:14px}.hs-notice-line{display:flex;gap:12px;margin:9px 0;line-height:1.6;font-size:14px;overflow-wrap:anywhere}.hs-notice-line>span{color:#6366f1;font-weight:700;flex-shrink:0}.hs-notice-paragraph{font-size:14px;line-height:1.6;overflow-wrap:anywhere;margin:7px 0}@media(max-width:640px){.hs-choice-grid{grid-template-columns:1fr}.hs-choice{padding:16px}}
@@ -1120,8 +1180,8 @@
                         <h2 class="text-lg font-semibold">1. Paste Customer Data</h2>
                         <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-1 rounded font-medium">Update Invoices</span>
                     </div>
-                    <p class="text-sm text-slate-500 mb-4">Paste raw data containing <span class="font-semibold text-slate-700">Invoice/Frame</span>, <span class="font-semibold text-slate-700">Customer Name</span> & <span class="font-semibold text-slate-700">Mobile</span>.</p>
-                    <textarea id="rawInputCus" class="w-full h-64 sm:h-[420px] p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 text-sm font-mono whitespace-pre text-slate-700 resize-none custom-scrollbar" placeholder="Paste columns here... The system will auto-detect Name, Mobile, and Frame/Invoice #."></textarea>
+                    <p class="text-sm text-slate-500 mb-4">Paste Hi-Rise headers and rows with <b>Invoice #</b> or a unique <b>Frame #</b>. Include Customer Name and Mobile. Admin uploads can also include Taxable Value, CGST Amount, SGST Amount, UTGST Amount and IGST Amount.</p>
+                    <textarea id="rawInputCus" class="w-full h-64 sm:h-[420px] p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 text-sm font-mono whitespace-pre text-slate-700 resize-none custom-scrollbar" placeholder="Paste Hi-Rise data with headers…"></textarea>
                     <button id="extractBtnCus" class="mt-4 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-4 rounded-lg shadow-sm transition-colors">Extract & Update Database</button>
                 </div>
                 <div class="w-full lg:w-2/3 p-6 flex flex-col h-full min-h-[400px]">
@@ -1335,7 +1395,7 @@
                     </div>
                 </div>
                 <div class="p-6 flex flex-col gap-6">
-                    <div class="flex gap-4 border-b border-slate-200 pb-2">
+                    <div class="flex flex-wrap gap-4 border-b border-slate-200 pb-2">
                         <button id="tabSummary" onclick="window.switchReportTab('summary')" class="font-medium text-indigo-600 border-b-2 border-indigo-600 px-2 pb-1 transition-colors">Summary Report</button>
                         <button id="tabRegReport" onclick="window.switchReportTab('regreport')" class="font-medium text-slate-500 hover:text-slate-700 px-2 pb-1 transition-colors">Reg Report</button>
                         <button id="tabMerged" onclick="window.switchReportTab('merged')" class="hidden font-medium text-slate-500 hover:text-slate-700 px-2 pb-1 transition-colors">Merged Master Data</button>
@@ -1344,6 +1404,7 @@
                         <button id="tabProjection" onclick="window.switchReportTab('projection')" class="hidden font-medium text-slate-500 hover:text-slate-700 px-2 pb-1 transition-colors">Retail Projection</button>
                         <button id="tabFinRatio" onclick="window.switchReportTab('finratio')" class="font-medium text-slate-500 hover:text-slate-700 px-2 pb-1 transition-colors">Fin Ratio</button>
                         <button id="tabModelRetail" onclick="window.switchReportTab('modelretail')" class="font-medium text-slate-500 hover:text-slate-700 px-2 pb-1 transition-colors">Model-wise Retail</button>
+                        <button id="tabGST" onclick="window.switchReportTab('gst')" class="font-medium text-slate-500 hover:text-slate-700 px-2 pb-1 transition-colors">GST Report</button>
                     </div>
 
                     <div id="sharedReportFilters" class="flex flex-wrap gap-4 items-end bg-slate-50 p-4 rounded-xl border border-slate-200">
@@ -1389,6 +1450,16 @@
                         </div>
                     </div>
 
+                    <div id="reportGSTView" class="hidden">
+                      <div class="cp-toolbar">
+                        <label>Period <select id="gstMode"><option value="single">Single Month</option><option value="range">Month to Month</option></select></label>
+                        <label hidden>Start month <input type="month" min="2026-04" id="gstStart"></label>
+                        <label><span id="gstLabel">Month</span> <input type="month" min="2026-04" id="gstEnd"></label>
+                        <label>Dealer <select id="gstDealer"></select></label>
+                        <button id="gstDownload" class="cp-btn cp-primary" style="margin-left:auto" disabled>Download CSV</button>
+                      </div>
+                      <div id="gstResults" aria-live="polite"></div>
+                    </div>
                     <div id="reportModelRetailView" class="hidden"></div>
                     <div id="reportFinRatioView" class="hidden flex-col gap-4 w-full">
                         <div class="flex flex-wrap justify-between items-center gap-3">
@@ -1885,7 +1956,7 @@
         }
         function flushRegistrationBatch(){clearTimeout(registrationBatchTimer);registrationBatchTimer=null;if(isDealerViewer())viewerRegistrations();else masterRegistrations=Array.from(registrationRecords.values());fastRefresh('registrations');}
         let masterRegistrations = [];
-        let cancelledInvoices = [];
+        let cancelledInvoices = [],gstArchiveReady=false,gstArchiveError=false;
         let currentUser = null,brConnected=false;
         const checkedWrite=(fn,op)=>(target,...args)=>aclWrite(target,op,args[0])?fn(target,...args):Promise.reject(Error('Permission denied. Contact Ambuj Garg.'));
         const set=checkedWrite(fbSet,'set'),update=checkedWrite(fbUpdate,'update'),remove=checkedWrite(fbRemove,'remove'),runTransaction=checkedWrite(fbTx,'transaction');
@@ -1906,7 +1977,7 @@
           manageTimelinesSection:['Manage · Timelines',null,'Add / edit / remove timelines'],
           customProjectSection:['Custom Project',null,'Create / edit / delete own projects'],
           daywiseTargetsSection:['Day-wise Targets',{daily:'Day-wise Targets',sales:'Salesman Wise Target vs Actual'},'Edit daily targets','Edit salesman entries / roster'],
-          reportsSection:['Reports',{summary:'Summary Report',regreport:'Reg Report',merged:'Merged Master Data',compare:'Compare Invoice',comptimeline:'Timeline Compare',projection:'Retail Projection',finratio:'Fin Ratio',modelretail:'Model-wise Retail'}],
+          reportsSection:['Reports',{summary:'Summary Report',regreport:'Reg Report',merged:'Merged Master Data',compare:'Compare Invoice',comptimeline:'Timeline Compare',projection:'Retail Projection',finratio:'Fin Ratio',modelretail:'Model-wise Retail',gst:'GST Report'}],
           rcHsrpReportSection:['RC & HSRP Report',null,'Bulk receiving, handover & WhatsApp reminders'],helpSection:['Help / Suggestion',null,'Reply / change status'],
           news:['What’s New',null,'Publish notice'],loginLogsSection:['Login Logs']
         };
@@ -1922,7 +1993,7 @@
           areaMarketingSection:['invoices','master','areas','requests','report'],
           searchSection:null,customProjectSection:null,
           daywiseTargetsSection:['daily','sales'],
-          reportsSection:['summary','regreport','finratio','modelretail'],
+          reportsSection:['summary','regreport','finratio','modelretail','gst'],
           rcHsrpReportSection:null,helpSection:null,news:null
         };
         function viewerCan(user,page,key){
@@ -2072,12 +2143,13 @@
         const mergedRowsPerPage = 20;
         let currentRcDbPath = null;
 
+        const gstFields=['Taxable Value','CGST Amount','SGST Amount','UTGST Amount','IGST Amount'];
         const TARGET_COLUMNS = [
             "Invoice #", "Invoice Date", "Requesting Dealer", "Model Category", "Model Name", 
             "Model Variant", "Color", "Assigned To (DSE) Name", "Status", "Purchase Type", "Frame #", "BK NO.", 
             "Engine No/Motor No", "Network Type", "City", "Address Line 1", "Address Line 2", 
             "Permanent Reg No", "Billing Network Code", "Customer Name", "Mobile No",
-            "Financier", "Hypothecation"
+            "Financier", "Hypothecation", ...gstFields
         ];
 
         let extractedDataGlobal = [];
@@ -2271,11 +2343,13 @@
             onValue(ref(db, 'users/admin_settings/cancelled_invoices'), (snapshot) => {
                 const data = snapshot.val();
                 cancelledInvoices = data ? Object.entries(data).map(([key, val]) => ({...val, __fbKey: key})) : [];
+                gstArchiveReady=true;gstArchiveError=false;
+                if(currentUser&&currentReportTab==='gst')gstRender();
                 if (!currentUser) return;
                 
                 const manageEl = document.getElementById('manageDataSection');
                 if (manageEl && !manageEl.classList.contains('hidden')) window.renderManageData();
-            });
+            },()=>{gstArchiveReady=false;gstArchiveError=true;if(currentUser&&currentReportTab==='gst')gstRender();});
 
             onValue(ref(db, 'users/admin_settings/model_groups'), (snapshot) => {
                 modelGroupsDB = snapshot.val() || {};
@@ -2591,6 +2665,7 @@
         };
 
         window.handleLogout = function() {
+            gstReset();
             document.getElementById('biDialog')?.remove();
             if(isDealerViewer()){
                 masterInvoices=Array.from(invoiceRecords.values());masterRegistrations=Array.from(registrationRecords.values());
@@ -2811,6 +2886,7 @@
 
         // ADMIN EXTRACTION (Invoices)
         document.getElementById('extractBtn').addEventListener('click', () => {
+            if(currentUser?.role!=='Admin'||!aclCan('extractorSection'))return;
             if(window.imReady && !window.imReady())return showToast('Invoice mapping settings are loading. Please try again.');
             const rawText = document.getElementById('rawInput').value.trim();
             if (!rawText) return showToast("Paste data first!");
@@ -2822,7 +2898,8 @@
                 try {
                     const lines = rawText.split(/\r?\n/);
                     const separator = lines[0].includes('\t') ? '\t' : ',';
-                    const headers = lines[0].split(separator).map(h => h.trim());
+                    const csvRows=separator===','?imParseCSV(rawText):null;
+                    const headers = (csvRows?csvRows[0]:lines[0].split(separator)).map(h => h.trim());
                     
                     if(!headers.some(h=>h.replace(/^\uFEFF/,'').replace(/^"|"$/g,'').trim().toLowerCase()==='invoice #')){
                         btn.textContent='Extract & Save to Cloud';btn.disabled=false;
@@ -2856,9 +2933,9 @@
                         if (f) existingFrames[f] = inv;
                     });
                     
-                    for (let i = 1; i < lines.length; i++) {
-                        if (!lines[i].trim()) continue;
-                        const rowData = lines[i].split(separator);
+                    for (let i = 1; i < (csvRows||lines).length; i++) {
+                        if (!csvRows&&!lines[i].trim()) continue;
+                        const rowData = csvRows?csvRows[i]:lines[i].split(separator);
                         let rowObj = {};
                         let rowArr = [];
                         
@@ -3065,126 +3142,211 @@
 
         });
 
-        // CUSTOMER DATA EXTRACTION (Shared)
-        document.getElementById('extractBtnCus').addEventListener('click', () => {
-            const rawText = document.getElementById('rawInputCus').value.trim();
-            if (!rawText) return showToast("Paste data first!");
-            const btn = document.getElementById('extractBtnCus');
-            btn.textContent = "Processing Data...";
-            btn.disabled = true;
-
-            setTimeout(() => {
-                try {
-                    const lines = rawText.split(/\r?\n/);
-                    const separator = lines[0].includes('\t') ? '\t' : ',';
-                    const headers = lines[0].split(separator).map(h => h.trim().toLowerCase().replace(/[^a-z0-9]/g, ''));
-                    
-                    let idIdx = -1;
-                    let nameIdx = -1;
-                    let mobileIdx = -1;
-
-                    headers.forEach((h, idx) => {
-                        if (h === 'invoice' || h === 'invoiceno' || h === 'frameno' || h === 'chasisno' || h === 'frame') idIdx = idx;
-                        if (h === 'customerfirstname' || h === 'customername') nameIdx = idx;
-                        if (h === 'mobilephone' || h === 'mobileno' || h === 'mobile') mobileIdx = idx;
-                    });
-
-                    headers.forEach((h, idx) => {
-                        if (idIdx === -1 && (h.includes('invoice') || h.includes('frame') || h.includes('chasis')) && !h.includes('reference')) idIdx = idx;
-                        if (nameIdx === -1 && (h.includes('name') || h.includes('customer'))) nameIdx = idx;
-                        if (mobileIdx === -1 && (h.includes('mobile') || h.includes('phone') || h.includes('contact'))) mobileIdx = idx;
-                    });
-
-                    if (idIdx === -1 || nameIdx === -1 || mobileIdx === -1) {
-                        btn.textContent = "Extract & Update Database";
-                        btn.disabled = false;
-                        return showToast("Could not detect required columns (Invoice/Frame, Name, Mobile). Please check headers.");
-                    }
-
-                    let updatePayload = {};
-                    let count = 0;
-                    extractedCusDataGlobal = [["Identifier", "Customer Name", "Mobile No", "Status"]];
-
-                    const invoiceMap = new Map();
-                    const frameMap = new Map();
-                    
-                    masterInvoices.forEach(inv => {
-                        const invNo = inv[sanitizeKey('Invoice #')];
-                        const frame = inv[sanitizeKey('Frame #')];
-                        if (invNo) invoiceMap.set(invNo.toLowerCase(), inv.__fbKey);
-                        if (frame) frameMap.set(frame.toLowerCase(), inv.__fbKey);
-                    });
-
-                    for (let i = 1; i < lines.length; i++) {
-                        if (!lines[i].trim()) continue;
-                        const rowData = lines[i].split(separator);
-                        
-                        let identifier = rowData[idIdx] ? rowData[idIdx].trim() : "";
-                        let name = rowData[nameIdx] ? rowData[nameIdx].trim().replace(/^"|"$/g, '') : "";
-                        let mobile = rowData[mobileIdx] ? rowData[mobileIdx].trim().replace(/\D/g, '') : "";
-
-                        if (!identifier) continue;
-
-                        let targetKey = invoiceMap.get(identifier.toLowerCase()) || frameMap.get(identifier.toLowerCase());
-
-                        if (targetKey) {
-                            let updated = false;
-                            let existingRecord = masterInvoices.find(r => r.__fbKey === targetKey);
-                            const nameKey = sanitizeKey('Customer Name');
-                            const mobileKey = sanitizeKey('Mobile No');
-
-                            if (name && (!existingRecord || existingRecord[nameKey] !== name)) {
-                                updatePayload[`${targetKey}/${nameKey}`] = name;
-                                updated = true;
-                            }
-                            if (mobile && (!existingRecord || existingRecord[mobileKey] !== mobile)) {
-                                updatePayload[`${targetKey}/${mobileKey}`] = mobile;
-                                updated = true;
-                            }
-
-                            if (updated) {
-                                count++;
-                                extractedCusDataGlobal.push([identifier, name, mobile, "Updated"]);
-                            } else {
-                                extractedCusDataGlobal.push([identifier, name, mobile, "No Change"]);
-                            }
-                        } else {
-                            extractedCusDataGlobal.push([identifier, name, mobile, "Not Found in DB"]);
-                        }
-                    }
-
-                    if (Object.keys(updatePayload).length > 0) {
-                        btn.textContent = "Syncing to Cloud...";
-                        update(ref(db, 'invoices'), updatePayload).then(() => {
-                            btn.textContent = "Extract & Update Database";
-                            btn.disabled = false;
-                            document.getElementById('rawInputCus').value = '';
-                            showToast(`${count} records updated successfully!`);
-                            
-                            renderPreviewTable('previewTableCus', 'tableHeadRowCus', 'tableBodyCus', 'emptyStateCus', extractedCusDataGlobal);
-                            document.getElementById('downloadBtnCus').disabled = false; document.getElementById('copyBtnCus').disabled = false;
-                            document.getElementById('statsTextCus').innerHTML = `<span class="font-bold text-emerald-600">${count}</span> rows updated in database.`;
-                        }).catch(err => {
-                            console.error(err);
-                            showToast("Sync Error: Failed to update database.");
-                            btn.textContent = "Extract & Update Database";
-                            btn.disabled = false;
-                        });
-                    } else {
-                        btn.textContent = "Extract & Update Database";
-                        btn.disabled = false;
-                        document.getElementById('rawInputCus').value = '';
-                        showToast("No new updates found in this data.");
-                        renderPreviewTable('previewTableCus', 'tableHeadRowCus', 'tableBodyCus', 'emptyStateCus', extractedCusDataGlobal);
-                        document.getElementById('downloadBtnCus').disabled = false; document.getElementById('copyBtnCus').disabled = false;
-                    }
-                } catch (e) {
-                    console.error(e);
-                    showToast("Error processing data.");
-                    btn.textContent = "Extract & Update Database";
-                    btn.disabled = false;
-                }
-            }, 50);
+        const gstFirstMonth='2026-04';
+        const gstNorm=v=>String(v??'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+        const gstID=v=>String(v??'').trim().toUpperCase();
+        function gstCancelled(inv){
+          return ['Status','Invoice Status','Bill Status'].some(k=>/^(?:cancel(?:led|ed)?(?:invoice|bill)?|(?:invoice|bill)cancel(?:led|ed)?|void(?:ed)?)$/.test(gstNorm(inv[k])));
+        }
+        // Use paise throughout; never infer tax from a percentage.
+        function gstPaise(v){
+          let t=String(v??'').trim().replace(/^(?:₹|INR|Rs\.?)\s*/i,'').trim();
+          if(!t||t==='-'||t==='—')return null;
+          if(/^\(.*\)$/.test(t))t='-'+t.slice(1,-1);
+          if(!/^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.\d{1,2}0*)?$/.test(t))throw Error('Invalid amount: '+t.slice(0,32));
+          const n=Math.round(Number(t.replace(/,/g,''))*100);
+          if(!Number.isSafeInteger(n))throw Error('Amount out of range');
+          return n;
+        }
+        function gstValues(row){
+          const amounts=gstFields.map(k=>gstPaise(row[k]));
+          if(amounts[0]==null||amounts.slice(1).every(v=>v==null))throw Error('Missing GST values');
+          return amounts.map(v=>v??0);
+        }
+        function gstCanRead(inv){
+          if(!currentUser)return false;
+          if(currentUser.role==='Admin')return true;
+          const dealer=invoiceRequestingDealer(inv);
+          if(isDealerViewer())return viewerAllows(dealer);
+          const own=normalizeMatchStr(rcOwnDealer(currentUser));
+          return !!own&&normalizeMatchStr(dealer)===own;
+        }
+        function gstSummary(records,archived,from,to,dealer){
+          if(from<gstFirstMonth)from=gstFirstMonth;
+          const bills=new Map(),missing=[],groups=new Map();
+          let invalidDates=0,cancelled=0;
+          for(const list of [records,archived]){
+            for(const inv of list){
+              if(!gstCanRead(inv))continue;
+              const name=invoiceRequestingDealer(inv);
+              if(dealer&&name!==dealer)continue;
+              const no=gstID(inv[sanitizeKey('Invoice #')])||inv.__fbKey;
+              const key=JSON.stringify([name,no]);
+              const cancel=list===archived||gstCancelled(inv);
+              if(!bills.has(key)||cancel)bills.set(key,{inv,no,cancel});
+            }
+          }
+          const total=[0,0,0,0,0,0,0];
+          let count=0;
+          for(const {inv,no,cancel} of bills.values()){
+            const date=dashInvoiceDate(inv);
+            if(!date){invalidDates++;continue;}
+            if(date.slice(0,7)<from||date.slice(0,7)>to)continue;
+            count++;
+            if(cancel){cancelled++;continue;}
+            let values;
+            try{values=gstValues(inv);}catch{missing.push(no);continue;}
+            const [,c,s,u,i]=values;
+            const type=[c&&'CGST',s&&'SGST',u&&'UTGST',i&&'IGST'].filter(Boolean).join(' + ')||'Zero tax';
+            if(!groups.has(type))groups.set(type,total.map(()=>0));
+            const line=[1,...values,values.reduce((a,b)=>a+b,0)];
+            line.forEach((n,j)=>{groups.get(type)[j]+=n;total[j]+=n;});
+          }
+          return {count,cancelled,missing,groups,total,invalidDates};
+        }
+        const gstEl=id=>document.getElementById('gst'+id);
+        let gstOwner=null,gstExport=null;
+        function gstReset(){
+          gstOwner=null;gstExport=null;gstEl('Results').replaceChildren();
+          gstEl('Dealer').replaceChildren();gstEl('Download').disabled=true;
+        }
+        function gstRender(){
+          const out=gstEl('Results');
+          gstExport=null;gstEl('Download').disabled=true;
+          if(!currentUser||!aclCan('reportsSection','gst'))return gstReset();
+          const mode=gstEl('Mode'),start=gstEl('Start'),end=gstEl('End'),picker=gstEl('Dealer');
+          if(gstOwner!==currentUser){
+            gstOwner=currentUser;
+            const last=dtYesterday(cpToday().slice(0,7)+'-01').slice(0,7);
+            mode.value='single';start.value=end.value=last<gstFirstMonth?gstFirstMonth:last;
+            picker.replaceChildren();
+          }
+          const range=mode.value==='range';
+          start.parentElement.hidden=!range;
+          gstEl('Label').textContent=range?'End month':'Month';
+          const from=range?start.value:end.value,to=end.value;
+          if((from&&from<gstFirstMonth)||(to&&to<gstFirstMonth)){out.textContent='GST reports are available from April 2026. Choose April 2026 or later.';return;}
+          if(!IM.invoicesReady||!gstArchiveReady){out.textContent=gstArchiveError?'Cancelled bills unavailable. Check access and reload.':'Loading invoices and cancelled bills…';return;}
+          const names=new Set();
+          for(const list of [masterInvoices,cancelledInvoices])for(const inv of list)if(gstCanRead(inv)&&invoiceRequestingDealer(inv))names.add(invoiceRequestingDealer(inv));
+          const ownOnly=currentUser.role!=='Admin'&&!isDealerViewer();
+          const prev=picker.value;
+          if(ownOnly)picker.replaceChildren(new Option(rcOwnDealer(currentUser),''));
+          else picker.replaceChildren(new Option(names.size===1&&currentUser.role!=='Admin'?[...names][0]:viewerLabel(),''),...[...names].sort().map(n=>new Option(n,n)));
+          if(!ownOnly&&names.has(prev))picker.value=prev;
+          picker.parentElement.hidden=ownOnly||(names.size<2&&currentUser.role!=='Admin');
+          if(!from||!to||from>to){out.textContent='Choose a start month on or before the end month.';return;}
+          const data=gstSummary(masterInvoices,cancelledInvoices,from,to,picker.value);
+          const {count,cancelled,missing,groups,total,invalidDates}=data;
+          const format=n=>(n/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+          const cols=['Tax type','Invoices','Taxable Value','CGST','SGST','UTGST','IGST','Final Total'];
+          const taxes=new Set([...groups.keys()].flatMap(type=>type.split(' + ')));
+          const visible=row=>row.filter((_,i)=>i<3||i===7||taxes.has(cols[i]));
+          const rows=[...groups].sort(([a],[b])=>a.localeCompare(b)).map(([type,r])=>[type,...r]);
+          const blank=missing.length&&!total[0];
+          const footer=[missing.length?'Subtotal · available bills':'Grand Total',...total];
+          const single=rows.length===1;
+          if(single&&missing.length)rows[0][0]+=' · Subtotal';
+          const reportRows=single?rows:[...rows,footer];
+          const line=r=>visible(r).map((v,i)=>'<td>'+(i===0?v:i===1?v.toLocaleString('en-IN'):blank?'—':format(v))+'</td>').join('');
+          const period=cpDisplayDate(from+'-01')+' → '+cpDisplayDate(dtDays(to).at(-1));
+          const cards=[['Total Invoices',count],['Cancelled Invoices',cancelled],['Final Invoices',count-cancelled]];
+          const marks=['M8 11h8M8 15h5','M9 11l6 6m0-6-6 6','M8 14l3 3 5-6'];
+          out.innerHTML=`<div class="gst-cards">${cards.map(([k,v],i)=>`<div class="gst-card"><span>${k}</span><b>${v.toLocaleString('en-IN')}</b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm0 0v6h6"/><path d="${marks[i]}"/></svg></div>`).join('')}</div>
+            <div class="cp-row cp-spread" style="margin:14px 0 8px"><b>${period}</b><span class="cp-muted">Amounts in ₹ · Excludes cancelled bills</span></div>
+            ${invalidDates?'<p class="gst-warn">'+invalidDates+' invoices without valid dates could not be assigned to a month.</p>':''}
+            ${missing.length?`<details class="gst-warn"><summary style="cursor:pointer">${missing.length} of ${count-cancelled} final invoices missing valid GST data. ${currentUser.role==='Admin'?'Upload the invoice data with GST amounts to complete totals.':'Pending admin update.'}</summary><div style="max-height:110px;overflow:auto">${missing.map(cpEsc).join(', ')}</div></details>`:''}
+            ${!count?'<p class="cp-muted">No invoices in this period.</p>':''}
+            <div class="im-scroll"><table class="im-table"><thead><tr>${visible(cols).map(h=>'<th>'+h+'</th>').join('')}</tr></thead>
+            <tbody class="${single?'gst-single':''}">${rows.map(r=>'<tr>'+line(r)+'</tr>').join('')}</tbody>${single?'':'<tfoot><tr>'+line(footer)+'</tr></tfoot>'}</table></div>`;
+          if(count&&!blank){
+            gstExport={file:'GST_'+from+'_'+to+'.csv',rows:[['GST Report',period],['Dealer',picker.selectedOptions[0].textContent],...cards,['Missing GST',missing.length],['Invalid dates (all months)',invalidDates],visible(cols),...reportRows.map(r=>visible(r).map((v,i)=>i<2?v:(v/100).toFixed(2)))]};
+            gstEl('Download').disabled=false;
+          }
+        }
+        for(const id of ['Mode','Start','End','Dealer'])gstEl(id).onchange=gstRender;
+        gstEl('Download').onclick=()=>{if(currentReportTab==='gst'&&gstOwner===currentUser&&gstExport&&aclCan('reportsSection','gst'))exportCSV(gstExport.rows,gstExport.file);};
+        // Join Hi-Rise to existing invoices only. Never apply a cancelled bill to its replacement.
+        function gstImport(text){
+          const lines=bkParseTable(text),headers=(lines.shift()||[]).map(gstNorm);
+          const col=(...keys)=>headers.findIndex(h=>keys.includes(h));
+          const ii=col('invoice','invoiceno','invoicenumber','billno','retailinvoiceno','vehicleinvoiceno');
+          const fi=col('frame','frameno','framenumber','chasis','chassis','chasisno','chassisno','chassisnumber','chasisnumber','vin');
+          const ni=col('customerfirstname','customername','customerfullname','name','customer');
+          const mi=col('mobilephone','mobileno','mobile','mobilenumber','customermobileno','customermobile','phone','contactno');
+          const gi=gstFields.map(k=>headers.indexOf(gstNorm(k)));
+          const hasAmounts=gi.some(i=>i>=0);
+          const withTax=currentUser.role==='Admin'&&hasAmounts;
+          if(hasAmounts&&!withTax&&(ni<0||mi<0))throw Error('GST amounts are managed by the admin. View Reports → GST Report.');
+          if(ii<0&&fi<0)throw Error('Include Invoice # or Frame #.');
+          if(!withTax&&(ni<0||mi<0))throw Error('Include customer name and mobile or GST amounts.');
+          if(withTax&&(gi[0]<0||gi.slice(1).every(i=>i<0)))throw Error('Include Taxable Value and GST Amount columns.');
+          const byID=new Map(),byFrame=new Map(),oldID=new Set(),oldFrame=new Set();
+          const add=(map,key,r)=>{if(key)map.set(key,map.has(key)?null:r);};
+          const no=r=>gstID(r[sanitizeKey('Invoice #')]),frame=r=>gstID(r[sanitizeKey('Frame #')]);
+          for(const r of cancelledInvoices){if(no(r))oldID.add(no(r));if(frame(r))oldFrame.add(frame(r));}
+          for(const r of masterInvoices){
+            if(!withTax&&currentUser.role!=='Admin'&&!window.isRecordOwnedByCurrentUser(r))continue;
+            add(byID,no(r),r);add(byFrame,frame(r),r);
+          }
+          const patch={},seen=new Map(),preview=[['Identifier','Customer Name','Mobile No','Status']];
+          let count=0,skipped=0;
+          for(const row of lines){
+            const get=i=>String(row[i]??'').trim().replace(/^"|"$/g,'').trim();
+            const id=gstID(get(ii)),fr=gstID(get(fi)),key=id||fr;
+            if(!key)continue;
+            const name=get(ni),mobile=get(mi).replace(/\D/g,'');
+            const skip=msg=>{skipped++;preview.push([key,name,mobile,msg]);};
+            if(id?oldID.has(id):oldFrame.has(fr)){skip(id?'Cancelled bill':'Reused frame — include Invoice #');continue;}
+            const inv=id?byID.get(id):byFrame.get(fr);
+            if(!inv||!inv.__fbKey){skip(inv===null?'Ambiguous match':'Not found');continue;}
+            if(fr&&frame(inv)&&frame(inv)!==fr){skip('Invoice / frame mismatch');continue;}
+            if(gstCancelled(inv)){skip('Cancelled bill');continue;}
+            const fields={};
+            if(name)fields['Customer Name']=name;
+            if(mobile)fields['Mobile No']=mobile;
+            if(withTax){
+              const raw=gi.map(get);
+              if(raw.some(v=>v&&!['-','—'].includes(v))){
+                const input=Object.fromEntries(gstFields.map((k,i)=>[k,raw[i]]));
+                let values;
+                try{values=gstValues(input);}catch(err){skip(err.message);continue;}
+                if(gi.some((idx,i)=>idx<0&&Number(inv[gstFields[i]]||0))){skip('Include all previous GST amount columns');continue;}
+                gstFields.forEach((k,i)=>{fields[k]=(values[i]/100).toFixed(2);});
+              }
+            }
+            const record=inv.__fbKey,signature=JSON.stringify(fields);
+            if(seen.has(record)){
+              if(seen.get(record)!==signature)throw Error('Conflicting rows for '+key+'. Keep one row per invoice.');
+              skip('Duplicate row');continue;
+            }
+            seen.set(record,signature);
+            let changed=false;
+            for(const [k,v] of Object.entries(fields))if(String(inv[k]??'')!==v){patch[record+'/'+k]=v;changed=true;}
+            if(changed)count++;
+            preview.push([key,name,mobile,(changed?'Updated':'No change')+(withTax&&!fields['Taxable Value']?' · No GST supplied':'')]);
+          }
+          return {patch,count,preview,skipped,withTax};
+        }
+        document.getElementById('extractBtnCus').addEventListener('click',async()=>{
+          const owner=currentUser,btn=document.getElementById('extractBtnCus'),input=document.getElementById('rawInputCus'),status=document.getElementById('statsTextCus');
+          if(!owner||!aclCan('extractorCusSection')||btn.disabled)return;
+          if(!input.value.trim())return showToast('Paste data first!');
+          if(!IM.invoicesReady)return showToast('Waiting for invoices. Please retry shortly.');
+          btn.disabled=input.disabled=true;btn.textContent='Processing…';
+          try{
+            const {patch,count,preview,skipped,withTax}=gstImport(input.value);
+            if(withTax&&!gstArchiveReady)throw Error('Cancelled bills not loaded. Retry when connected.');
+            if(count)await update(ref(db,'invoices'),patch);
+            if(owner!==currentUser)return;
+            extractedCusDataGlobal=preview;
+            renderPreviewTable('previewTableCus','tableHeadRowCus','tableBodyCus','emptyStateCus',preview);
+            document.getElementById('downloadBtnCus').disabled=document.getElementById('copyBtnCus').disabled=false;
+            status.textContent=count+' updated · '+skipped+' skipped · '+(withTax?'GST columns detected':currentUser.role==='Admin'?'No GST columns detected':'Customer details only')+(skipped?' · Download for details':'');
+            if(!skipped)input.value='';
+            showToast(status.textContent);
+          }catch(err){if(owner===currentUser){status.textContent=err.message;showToast(err.message);}}
+          finally{btn.disabled=input.disabled=false;btn.textContent='Extract & Update Database';}
         });
 
         function renderPreviewTable(tableId, headId, bodyId, emptyId, data) {
@@ -3483,7 +3645,7 @@
             document.getElementById('summaryViewByContainer').classList.toggle('hidden',tab!=='summary');
             currentReportTab = tab;
             
-            ['tabSummary', 'tabMerged', 'tabRegReport', 'tabCompare', 'tabCompareTimeline', 'tabProjection', 'tabFinRatio', 'tabModelRetail'].forEach(id => {
+            ['tabSummary', 'tabMerged', 'tabRegReport', 'tabCompare', 'tabCompareTimeline', 'tabProjection', 'tabFinRatio', 'tabModelRetail','tabGST'].forEach(id => {
                 const el = document.getElementById(id);
                 if(el) {
                     el.classList.remove('text-indigo-600', 'border-indigo-600');
@@ -3491,19 +3653,19 @@
                 }
             });
 
-            const activeTabId = tab==='modelretail'?'tabModelRetail':'tab' + (tab === 'summary' ? 'Summary' : (tab === 'merged' ? 'Merged' : (tab === 'compare' ? 'Compare' : (tab === 'comptimeline' ? 'CompareTimeline' : (tab === 'projection' ? 'Projection' : (tab === 'finratio' ? 'FinRatio' : 'RegReport'))))));
+            const activeTabId = tab==='gst'?'tabGST':tab==='modelretail'?'tabModelRetail':'tab' + (tab === 'summary' ? 'Summary' : (tab === 'merged' ? 'Merged' : (tab === 'compare' ? 'Compare' : (tab === 'comptimeline' ? 'CompareTimeline' : (tab === 'projection' ? 'Projection' : (tab === 'finratio' ? 'FinRatio' : 'RegReport'))))));
             const activeTab = document.getElementById(activeTabId);
             if (activeTab) {
                 activeTab.classList.add('text-indigo-600', 'border-indigo-600');
                 activeTab.classList.remove('text-slate-500');
             }
 
-            ['reportSummaryView', 'reportMergedView', 'reportRegView', 'reportCompareView', 'reportCompareTimelineView', 'reportProjectionView', 'reportFinRatioView', 'reportModelRetailView'].forEach(id => {
+            ['reportSummaryView', 'reportMergedView', 'reportRegView', 'reportCompareView', 'reportCompareTimelineView', 'reportProjectionView', 'reportFinRatioView', 'reportModelRetailView','reportGSTView'].forEach(id => {
                 const el = document.getElementById(id);
                 if(el) { el.classList.add('hidden'); el.classList.remove('flex'); }
             });
 
-            const activeViewId = tab==='modelretail'?'reportModelRetailView':'report' + (tab === 'summary' ? 'Summary' : (tab === 'merged' ? 'Merged' : (tab === 'compare' ? 'Compare' : (tab === 'comptimeline' ? 'CompareTimeline' : (tab === 'projection' ? 'Projection' : (tab === 'finratio' ? 'FinRatio' : 'Reg')))))) + 'View';
+            const activeViewId = tab==='gst'?'reportGSTView':tab==='modelretail'?'reportModelRetailView':'report' + (tab === 'summary' ? 'Summary' : (tab === 'merged' ? 'Merged' : (tab === 'compare' ? 'Compare' : (tab === 'comptimeline' ? 'CompareTimeline' : (tab === 'projection' ? 'Projection' : (tab === 'finratio' ? 'FinRatio' : 'Reg')))))) + 'View';
             const activeView = document.getElementById(activeViewId);
             if(activeView) {
                 activeView.classList.remove('hidden');
@@ -3511,7 +3673,7 @@
             }
 
             const sharedFilters = document.getElementById('sharedReportFilters');
-            if(tab === 'compare' || tab === 'comptimeline' || tab === 'projection') {
+            if(tab === 'gst' || tab === 'compare' || tab === 'comptimeline' || tab === 'projection') {
                 sharedFilters.classList.add('hidden');
                 sharedFilters.classList.remove('flex');
             } else {
@@ -3520,7 +3682,7 @@
             }
 
             const pendingDownloadButton = document.getElementById('downloadPendingBtn');
-            if (pendingDownloadButton) pendingDownloadButton.classList.toggle('hidden', ['finratio','modelretail'].includes(tab));
+            if (pendingDownloadButton) pendingDownloadButton.classList.toggle('hidden', ['finratio','modelretail','gst'].includes(tab));
 
             const filterLabel = document.getElementById('reportUserFilterLabel') || document.querySelector('#reportUserFilterContainer label');
             if (filterLabel) {
@@ -5584,6 +5746,7 @@
 
         // SUMMARY & MERGED & REG REPORTS
         window.renderReports = function() {
+            if(currentReportTab==='gst'){gstRender();return;}
             if(currentReportTab==='modelretail'){renderModelRetailReport();return;}
             if (!currentUser) return;
             imFillFilters();
@@ -8887,7 +9050,7 @@
         window.imEnrich=imEnrich;
 
         const imOriginalReportTab=window.switchReportTab;
-        window.switchReportTab=function(tab){imOriginalReportTab(tab);[0,1].forEach(i=>document.getElementById('imReportFilter'+i).hidden=tab==='regreport');};
+        window.switchReportTab=function(tab){imOriginalReportTab(tab);[0,1].forEach(i=>document.getElementById('imReportFilter'+i).hidden=tab==='regreport'||tab==='gst');};
         const imOriginalLogout=window.handleLogout;
         window.handleLogout=function(){IM.preview=null;IM.importText='';IM.query='';IM.page=1;document.getElementById('imDialog').close();document.getElementById('imRoot').innerHTML='';imOriginalLogout();};
         // Shared location mapping and replace-only stock snapshots.
@@ -9064,7 +9227,7 @@
         document.getElementById('sharedReportFilters').before(bkBar);
         document.getElementById('reportFinRatioView').insertAdjacentHTML('afterend','<div id="bkLocationView" class="hidden bk-panel"></div>');
         window.bkResetFilters=()=>{['bkReportFilter','bkReportType','bkReportCategory','qpReportDealerGroup'].forEach(id=>document.getElementById(id).value='all');window.bkReportChange();};
-        const bkOldTab=window.switchReportTab;window.switchReportTab=function(tab){BK.locationReport=false;document.getElementById('bkLocationView').classList.add('hidden');if(!['compare','comptimeline','projection'].includes(tab)){document.getElementById('bkReportType').value='all';document.getElementById('bkReportCategory').value='all';}bkOldTab(tab);document.getElementById('bkReportBar').hidden=tab==='regreport';document.querySelectorAll('[data-extra-map]').forEach(el=>el.hidden=!['compare','comptimeline','projection'].includes(tab));if(!['compare','comptimeline','projection'].includes(tab)){document.getElementById('bkReportType').value='all';document.getElementById('bkReportCategory').value='all';}bkApplyShortNames();};
+        const bkOldTab=window.switchReportTab;window.switchReportTab=function(tab){BK.locationReport=false;document.getElementById('bkLocationView').classList.add('hidden');if(!['compare','comptimeline','projection'].includes(tab)){document.getElementById('bkReportType').value='all';document.getElementById('bkReportCategory').value='all';}bkOldTab(tab);document.getElementById('bkReportBar').hidden=tab==='regreport'||tab==='gst';document.querySelectorAll('[data-extra-map]').forEach(el=>el.hidden=!['compare','comptimeline','projection'].includes(tab));if(!['compare','comptimeline','projection'].includes(tab)){document.getElementById('bkReportType').value='all';document.getElementById('bkReportCategory').value='all';}bkApplyShortNames();};
         const bkOldFilter=window.handleReportFilterChange;window.handleReportFilterChange=function(){bkOldFilter();if(BK.locationReport)bkLocationReport();bkApplyShortNames();};
         const bkOldShow=window.showAppSection;window.showAppSection=function(id){if(['bkMappingSection','stockSection'].includes(id)&&!imAdmin())return;bkOldShow(id);if(id==='bkMappingSection')bkRender();if(id==='stockSection')bkStockRender();if(id==='reportsSection')bkRefreshFilters();if(id==='customProjectSection')bkApplyShortNames();};
         const bkOldLogin=window.imLogin;window.imLogin=()=>{bkOldLogin();[bkNav,stockNav].forEach(el=>{el.classList.toggle('hidden',!imAdmin());el.classList.toggle('flex',imAdmin());});bkRefreshFilters();};
@@ -10379,16 +10542,113 @@
         const hsAdmin=()=>currentUser?.role==='Admin';
         const hsOwner=()=>currentUser?mlKey(String(currentUser.id??currentUser.name)):'';
         const hsStatuses=['Open','In Process','Resolved'];
-        function hsStop(){if(HS.off)HS.off();HS.off=null;HS.owner='';HS.data={};HS.loaded=false;}
+        function hsStop(){document.getElementById('hsTickets').replaceChildren();if(HS.off)HS.off();HS.off=null;HS.owner='';HS.data={};HS.loaded=false;}
         function hsRows(){const rows=hsAdmin()?Object.entries(HS.data).flatMap(([owner,items])=>Object.entries(items||{}).map(([id,t])=>({...t,id,owner}))):Object.entries(HS.data).map(([id,t])=>({...t,id,owner:hsOwner()}));return rows.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));}
         function hsConnect(){const owner=hsOwner();if(!owner)return;if(HS.off&&HS.owner===owner)return;hsStop();HS.owner=owner;HS.off=onValue(ref(db,hsAdmin()?hsRoot:hsRoot+'/'+owner),snap=>{if(hsOwner()!==owner)return;HS.data=snap.val()||{};HS.loaded=true;hsRenderTickets();},err=>{document.getElementById('hsTickets').textContent='Could not load tickets: '+err.message;});}
         function hsCompose(kind){if(!kind){document.getElementById('hsCompose').innerHTML=`<div class="hs-choice-grid"><button class="hs-choice" onclick="window.hsChoose('Help')"><span class="hs-choice-icon">☏</span><strong>Raise a Help Ticket</strong><small>Something not working? Tell us what happened.</small><span class="hs-choice-arrow">Get help →</span></button><button class="hs-choice hs-idea" onclick="window.hsChoose('Suggestion')"><span class="hs-choice-icon">✦</span><strong>Raise a Suggestion Request</strong><small>Suggest a report, feature or an easier way to work.</small><span class="hs-choice-arrow">Share an idea →</span></button></div>`;return;}document.getElementById('hsCompose').innerHTML=`<form id="hsForm" class="bg-slate-50 rounded-xl border border-slate-200 p-3"><div class="hs-form-title"><strong>${kind==='Help'?'Raise a Help Ticket':'Raise a Suggestion Request'}</strong><button type="button" class="cp-btn" onclick="window.hsChoose()">← Back</button></div><div class="flex gap-3 flex-wrap"><label class="text-sm">Request type<select name="kind" required class="im-select block"><option value="">Choose request type</option><option value="Help" ${kind==='Help'?'selected':''}>Raise a Help Ticket</option><option value="Suggestion" ${kind==='Suggestion'?'selected':''}>Raise a Suggestion Request</option></select></label><label class="text-sm flex-1">Subject<input name="subject" required maxlength="120" class="im-select block w-full" placeholder="Issue, report or feature name"></label></div><label class="text-sm block mt-3">Details<textarea name="body" required maxlength="4000" rows="7" class="im-select block w-full" placeholder="Help: describe the issue and steps. Suggestion: explain what would make your work easier."></textarea></label><div class="flex gap-3 items-center mt-2"><button type="submit" class="cp-btn cp-primary">Send to Admin</button><span id="hsFeedback" role="status" class="text-sm"></span></div></form>`;
-        document.getElementById('hsForm').onsubmit=async e=>{e.preventDefault();if(!currentUser)return;const form=e.currentTarget,f=new FormData(form),kind=f.get('kind'),subject=String(f.get('subject')||'').trim(),body=String(f.get('body')||'').trim();if(!['Help','Suggestion'].includes(kind)||!subject||!body)return;const btn=form.querySelector('button'),feedback=document.getElementById('hsFeedback');btn.disabled=true;feedback.textContent='Sending…';const owner=hsOwner();try{await set(ref(db,hsRoot+'/'+owner+'/'+cpId()),{kind,subject,body,status:'Open',createdAt:Date.now(),createdBy:String(currentUser.id??currentUser.name),name:currentUser.name||'',dealer:currentUser.dealer||currentUser.dealership||currentUser.name||'',reply:''});if(hsOwner()!==owner)return;form.reset();feedback.textContent='Sent. Track your ticket below.';}catch(err){feedback.textContent='Not sent: '+err.message;}finally{btn.disabled=false;}};}
+        document.getElementById('hsForm').onsubmit=async e=>{e.preventDefault();if(!currentUser)return;const form=e.currentTarget,f=new FormData(form),kind=f.get('kind'),subject=String(f.get('subject')||'').trim(),body=String(f.get('body')||'').trim();if(!['Help','Suggestion'].includes(kind)||!subject||!body)return;const btn=form.querySelector('button'),feedback=document.getElementById('hsFeedback');btn.disabled=true;feedback.textContent='Sending…';const owner=hsOwner();try{await set(ref(db,hsRoot+'/'+owner+'/'+cpId()),{kind,subject,body,status:'Open',createdAt:serverTimestamp(),createdBy:String(currentUser.id??currentUser.name),name:currentUser.name||'',dealer:currentUser.dealer||currentUser.dealership||currentUser.name||'',reply:''});if(hsOwner()!==owner)return;form.reset();feedback.textContent='Sent. Track your ticket below.';}catch(err){feedback.textContent='Not sent: '+err.message;}finally{btn.disabled=false;}};}
         window.hsChoose=kind=>hsCompose(kind);
+        const hsCanReply=()=>hsAdmin()&&aclCan('helpSection','edit');
+        const hsClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true});
+        function hsWhen(ms){
+          const date=new Date(Number(ms));
+          return ms&&Number.isFinite(date.getTime())?hsClock.format(date).replace(/^(\d+) (\w+) (\d+)/,'$1-$2-$3').replace(/(am|pm)$/i,v=>v.toUpperCase())+' IST':'Time unavailable';
+        }
+        function hsAppend(t,expected,status,text,by,id){
+          if(!t||t.status!==expected||!hsStatuses.includes(status)||(expected==='Resolved'&&(status!=='Open'||text))||(!text&&status===expected)||t.responses?.[id])return;
+          const at=serverTimestamp(),change=status!==expected;
+          const next={...t,updatedAt:at,updatedBy:by,responses:{...t.responses,[id]:{at,by,text,status,change}}};
+          if(!t.responses){
+            next.legacyAt=t.updatedAt||0;
+            next.legacyBy=t.updatedBy||'Admin';
+          }
+          if(change){
+            next.status=status;
+            if(expected==='Resolved'){
+              next.responses[id].reopened=true;
+              next.reopenedAt=at;next.reopenedBy=by;
+              delete next.resolvedAt;delete next.resolvedBy;
+            }
+            if(status==='Resolved'){next.resolvedAt=at;next.resolvedBy=by;}
+          }
+          return next;
+        }
+        function hsTicket(t){
+          const done=t.status==='Resolved',key=cpEsc(t.owner+'/'+t.id);
+          const oldTime=t.legacyAt??t.updatedAt,oldBy=t.legacyBy||t.updatedBy||'Admin';
+          const stamp=done?(t.resolvedAt?'Resolved · '+hsWhen(t.resolvedAt):oldTime?'Last updated · '+hsWhen(oldTime):'Resolution time unavailable'):t.reopenedAt?'Reopened · '+hsWhen(t.reopenedAt):'Raised · '+hsWhen(t.createdAt);
+          const events=Object.values(t.responses||{}).sort((a,b)=>a.at-b.at);
+          if(t.reply)events.unshift({text:t.reply,by:oldBy,at:oldTime,legacy:true});
+          const history=events.map(r=>`<li><div class="hs-meta"><strong>${cpEsc(r.by||'Admin')}</strong><span>${r.legacy?'Previous response':r.reopened?'Reopened':r.change?cpEsc(r.status):'Admin reply'}</span><time>${hsWhen(r.at)}</time></div>${r.text?`<p>${cpEsc(r.text)}</p>`:''}</li>`).join('');
+          return `<details class="hs-ticket" data-key="${key}" data-status="${cpEsc(t.status)}">
+            <summary><span class="hs-pill">${cpEsc(t.status)}</span><div class="hs-title"><strong>${cpEsc(t.subject)}</strong><small>${cpEsc(t.kind)} · ${cpEsc(t.name)}</small></div><time>${stamp}</time></summary>
+            <div class="hs-detail">
+              <div class="hs-meta"><strong>${cpEsc(t.name)}</strong><time>Raised · ${hsWhen(t.createdAt)}</time></div><p>${cpEsc(t.body)}</p>
+              ${history?`<ol>${history}</ol>`:''}
+              ${done?`<div class="hs-closed">✓ Resolved${t.resolvedBy?' by '+cpEsc(t.resolvedBy):''} · ${t.resolvedAt?hsWhen(t.resolvedAt):'Exact resolution time not recorded'}</div>`:''}
+              ${hsCanReply()&&done?`<form class="hs-actions hs-reopen" style="margin-top:12px" data-hs-id="${cpEsc(t.id)}" data-hs-owner="${cpEsc(t.owner)}"><button class="cp-btn" type="submit" style="color:#4338ca;border-color:#c7d2fe">↻ Reopen ticket</button><span role="status"></span></form>`:''}
+              ${hsCanReply()&&!done?`<details class="hs-new"><summary>＋ Reply or change status</summary>
+                <form data-hs-id="${cpEsc(t.id)}" data-hs-owner="${cpEsc(t.owner)}">
+                  <textarea aria-label="New admin response" name="reply" maxlength="2000" rows="2" placeholder="Write a new response…"></textarea>
+                  <div class="hs-actions"><label>Status <select name="status" class="im-select">${hsStatuses.map(st=>`<option ${st===t.status?'selected':''}>${st}</option>`).join('')}</select></label>
+                  <button class="cp-btn cp-primary" type="submit">Send reply</button><button class="cp-btn" type="reset">Cancel</button><span role="status"></span></div>
+                </form></details>`:''}
+            </div></details>`;
+        }
+        function hsBindReply(form){
+          const ticket=form.closest('.hs-ticket'),expected=ticket.dataset.status,btn=form.querySelector('[type=submit]'),msg=form.querySelector('[role=status]'),{reply,status}=form.elements;
+          const reopening=expected==='Resolved';
+          const label=()=>{btn.textContent=status.value==='Resolved'?'Resolve ticket':status.value!==expected?'Post update':'Send reply';};
+          if(status)status.onchange=label;
+          if(!reopening)form.onreset=()=>{msg.textContent='';form.parentElement.open=false;setTimeout(label,0);};
+          form.onsubmit=async e=>{
+            e.preventDefault();
+            if(!hsCanReply()||btn.disabled)return;
+            const next=reopening?'Open':status.value,text=reopening?'':reply.value.trim(),actor=currentUser,id=cpId(),by=actor.name||'Admin';
+            if(!text&&expected===next){msg.textContent='Enter a new response.';reply.focus();return;}
+            const path=hsRoot+'/'+form.dataset.hsOwner+'/'+form.dataset.hsId;
+            for(const c of form.elements)c.disabled=true;
+            msg.textContent='Saving…';
+            try{
+              const result=await runTransaction(ref(db,path),t=>{
+                if(currentUser===actor&&hsCanReply())return hsAppend(t,expected,next,text,by,id);
+              },{applyLocally:false});
+              if(actor!==currentUser)return;
+              if(!result.committed)throw Error('Ticket changed. Check the latest status and retry.');
+              if(reopening){
+                if(HS.filter==='Resolved'){HS.filter='Open';hsRenderTickets();}
+                const reopened=[...document.querySelectorAll('#hsTickets .hs-ticket')].find(el=>el.dataset.key===ticket.dataset.key);
+                if(reopened)reopened.open=true;
+                showToast('Ticket reopened.');
+              }else{
+                form.reset();
+                showToast(next==='Resolved'?'Ticket resolved.':'Update posted.');
+              }
+            }catch(err){if(actor===currentUser){msg.textContent=err.message;showToast(err.message);}}
+            finally{for(const c of form.elements)c.disabled=false;}
+          };
+        }
         function hsRenderTickets(){const root=document.getElementById('hsTickets');if(!currentUser||!fastVisible('helpSection'))return;if(!HS.loaded){root.textContent='Loading tickets…';return;}const all=hsRows(),filtered=all.filter(t=>(HS.filter==='all'||t.status===HS.filter)&&(HS.user==='all'||t.owner===HS.user));const users=[...new Map(all.map(t=>[t.owner,t.name])).entries()];
-        root.innerHTML=`<div class="flex items-center gap-2 flex-wrap mb-3"><h3 class="font-semibold mr-2">${hsAdmin()?'All Requests':'My Requests'}</h3><select class="im-select" id="hsStatusFilter"><option value="all">All statuses (${all.length})</option>${hsStatuses.map(st=>`<option ${HS.filter===st?'selected':''}>${st}</option>`).join('')}</select>${hsAdmin()?`<select class="im-select" id="hsUserFilter"><option value="all">All users</option>${users.map(([id,n])=>`<option value="${id}" ${HS.user===id?'selected':''}>${cpEsc(n)}</option>`).join('')}</select>`:''}<span class="text-xs text-slate-500">Ongoing: ${all.filter(t=>t.status!=='Resolved').length} · Resolved: ${all.filter(t=>t.status==='Resolved').length}</span></div><div class="space-y-2">${filtered.length?filtered.map(t=>`<details class="border border-slate-200 rounded-lg p-3"><summary class="cursor-pointer flex gap-2 flex-wrap items-center"><span class="text-xs rounded-full px-2 py-1 ${t.status==='Resolved'?'bg-emerald-50 text-emerald-700':'bg-indigo-50 text-indigo-700'}">${cpEsc(t.status)}</span><span class="text-xs text-slate-500">${cpEsc(t.kind)}</span><strong class="text-sm flex-1">${cpEsc(t.subject)}</strong><span class="text-xs text-slate-500">${cpEsc(t.name)} · ${new Date(t.createdAt).toLocaleDateString('en-IN')}</span></summary><div class="mt-3 text-sm whitespace-pre-wrap break-words">${cpEsc(t.body)}</div>${t.reply?`<div class="mt-3 p-3 bg-slate-50 rounded-lg text-sm whitespace-pre-wrap break-words"><strong>Admin response</strong>\n${cpEsc(t.reply)}</div>`:''}${hsAdmin()?`<form data-hs-id="${cpEsc(t.id)}" data-hs-owner="${cpEsc(t.owner)}" class="mt-3 flex gap-2 flex-wrap"><select name="status" class="im-select">${hsStatuses.map(st=>`<option ${st===t.status?'selected':''}>${st}</option>`).join('')}</select><input name="reply" maxlength="2000" class="im-select flex-1" placeholder="Response / resolution note" value="${cpEsc(t.reply||'')}"><button class="cp-btn" type="submit">Update</button><span role="status" class="text-xs"></span></form>`:''}</details>`).join(''):'<p class="text-sm text-slate-500 py-4">No requests in this view.</p>'}</div>`;
+        const previous=new Map([...root.querySelectorAll('.hs-ticket')].map(el=>[el.dataset.key,el]));
+        root.innerHTML=`<div class="flex items-center gap-2 flex-wrap mb-3"><h3 class="font-semibold mr-2">${hsAdmin()?'All Requests':'My Requests'}</h3><select class="im-select" id="hsStatusFilter"><option value="all">All statuses (${all.length})</option>${hsStatuses.map(st=>`<option ${HS.filter===st?'selected':''}>${st}</option>`).join('')}</select>${hsAdmin()?`<select class="im-select" id="hsUserFilter"><option value="all">All users</option>${users.map(([id,n])=>`<option value="${id}" ${HS.user===id?'selected':''}>${cpEsc(n)}</option>`).join('')}</select>`:''}<span class="text-xs text-slate-500">Ongoing: ${all.filter(t=>t.status!=='Resolved').length} · Resolved: ${all.filter(t=>t.status==='Resolved').length}</span></div><div class="space-y-2">${filtered.length?filtered.map(hsTicket).join(''):'<p class="text-sm text-slate-500 py-4">No requests in this view.</p>'}</div>`;
         document.getElementById('hsStatusFilter').onchange=e=>{HS.filter=e.target.value;hsRenderTickets();};const uf=document.getElementById('hsUserFilter');if(uf)uf.onchange=e=>{HS.user=e.target.value;hsRenderTickets();};
-        root.querySelectorAll('form[data-hs-id]').forEach(form=>form.onsubmit=async e=>{e.preventDefault();if(!hsAdmin())return;const f=new FormData(form),status=f.get('status');if(!hsStatuses.includes(status))return;const button=form.querySelector('button'),message=form.querySelector('[role=status]');button.disabled=true;try{await update(ref(db,hsRoot+'/'+form.dataset.hsOwner+'/'+form.dataset.hsId),{status,reply:String(f.get('reply')||'').trim(),updatedAt:Date.now(),updatedBy:currentUser.name});showToast('Ticket updated.');}catch(err){message.textContent='Could not save: '+err.message;}finally{button.disabled=false;}});
+        for(const ticket of root.querySelectorAll('.hs-ticket')){
+          const old=previous.get(ticket.dataset.key);
+          ticket.open=!!old?.open;
+          const reopen=ticket.querySelector('.hs-reopen');
+          if(reopen){hsBindReply(reopen);continue;}
+          const editor=ticket.querySelector('.hs-new'),draft=old?.querySelector('.hs-new');
+          if(!editor)continue;
+          if(draft&&old.dataset.status===ticket.dataset.status)editor.replaceWith(draft);
+          else{
+            hsBindReply(editor.querySelector('form'));
+            if(old?.dataset.status==='Resolved'&&ticket.open)editor.open=true;
+            if(draft?.open&&!draft.querySelector('textarea').disabled){
+              editor.open=true;
+              editor.querySelector('textarea').value=draft.querySelector('textarea').value;
+            }
+          }
+        }
         }
         function hsModal(title,body){document.getElementById('hsModal')?.remove();const d=document.createElement('dialog');d.id='hsModal';d.className='rounded-2xl p-0 shadow-xl';d.style.cssText='width:min(620px,94vw);max-height:88vh;color:#1e293b';d.innerHTML=`<div class="p-5"><div class="flex justify-between items-center gap-3 mb-4"><h2 class="text-xl font-bold">${title}</h2><button class="cp-btn" aria-label="Close" data-hs-close>✕</button></div>${body}</div>`;document.body.appendChild(d);d.querySelector('[data-hs-close]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();return d;}
         window.hsSupport=()=>{if(!currentUser)return;hsModal('Contact Admin',`<div class="text-center text-emerald-600 text-4xl mb-4">ⓘ</div><div class="bg-emerald-50 border border-emerald-100 rounded-xl p-4 mb-4"><div class="text-xs font-bold text-emerald-600">DEVELOPED BY</div><strong class="text-xl">Ambuj Garg</strong></div><div class="space-y-4 text-base"><a class="block" href="tel:7017024586">☎ &nbsp; 7017024586</a><a class="block" href="mailto:smsales@shrimasha.com">✉ &nbsp; smsales@shrimasha.com</a><a class="block" href="https://www.instagram.com/Ambujgarg_official/" target="_blank" rel="noopener noreferrer">◎ &nbsp; @Ambujgarg_official</a></div>`);};
@@ -10915,7 +11175,7 @@
           raceEl('Today').onclick=()=>racePreset('today');
           raceEl('MTD').onclick=()=>racePreset('mtd');
           raceRoot.onchange=raceRender;
-          racePreset('today');
+          racePreset('mtd');
         }
         function raceRows(start,end,group){
           const map=new Map(),months=Object.keys(biTargets).filter(m=>m>=start.slice(0,7)&&m<=end.slice(0,7)&&/^\d{4}-(0[1-9]|1[012])$/.test(m));
